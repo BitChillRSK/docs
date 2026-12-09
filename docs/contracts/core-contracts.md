@@ -18,8 +18,8 @@ function createDcaSchedule(
 ) external;
 
 function depositToken(address token, uint64 scheduleId, uint256 depositAmount) external;
-function updatePurchaseAmount(address token, uint64 scheduleId, uint256 newPurchaseAmount) external;
-function updatePurchasePeriod(address token, uint64 scheduleId, uint256 newPurchasePeriod) external;
+function setPurchaseAmount(address token, uint64 scheduleId, uint256 newPurchaseAmount) external;
+function setPurchasePeriod(address token, uint64 scheduleId, uint256 newPurchasePeriod) external;
 function setSchedulePaused(address token, uint64 scheduleId, bool paused) external;
 function deleteDcaSchedule(address token, uint64 scheduleId, uint256 scheduleIdIndex) external;
 function withdrawToken(address token, uint64 scheduleId, uint256 withdrawalAmount) external;
@@ -54,7 +54,7 @@ function withdrawLendingShares(address token, uint256 routeIndex) external;
 
 **After the call.** The receipt tokens are in the caller's own wallet. The holder redeems them at LayerBank directly, on LayerBank's conditions, such as its liquidity and pauses. Holding receipt tokens does not guarantee immediate stablecoin. BitChill does not redeem them for the holder.
 
-**Remainder.** The handler debits the caller exactly the fall in its own receipt-share balance. Shares that the lending protocol does not transfer stay booked to the caller. A later call can request them. The schedules are cleared again on each call. Supported LayerBank rounding leaves zero or one scaled share. A lending protocol that transfers less than requested can leave more. A client must not assume that the booked shares end at zero.
+**Remainder.** The handler measures the fall in its own receipt-share balance and debits the caller that amount. If exactly one booked share remains after the transfer, the handler forfeits it: the share stays on the handler and the caller's book becomes zero. A larger remainder stays booked to the caller, and a later call can request it. The schedules are cleared again on each call. A lending protocol that transfers less than requested can leave a larger remainder, so a client must not assume that the booked shares end at zero. `LendingHandler__SharesWithdrawn.shares` is the measured transfer and does not include a forfeited share. `LendingHandler__UserSharesUpdated` reports the final book.
 
 **When it is blocked.**
 
@@ -165,7 +165,6 @@ The DEX handlers are implemented and tested. The initial launch does not enable 
 // Owner only
 function setPurchasePathAllowed(address[] memory intermediateTokens, uint24[] memory poolFeeRates, bool allowed) external;
 function setAmountOutMinimumPercent(uint256 amountOutMinimumPercent) external;
-function setAmountOutMinimumSafetyCheck(uint256 amountOutMinimumSafetyCheck) external;
 function setMocOracle(address newOracle) external;
 
 // Owner or an allowlisted swapper
@@ -177,16 +176,27 @@ function restoreSwapRouterApproval() external;
 function getSwapPath() external view returns (bytes memory);
 function isPurchasePathAllowed(bytes32 pathHash) external view returns (bool);
 function getAmountOutMinimumPercent() external view returns (uint256);
-function getAmountOutMinimumSafetyCheck() external view returns (uint256);
 function getMocOracle() external view returns (ICoinPairPrice);
 ```
+
+### Unchanged writes and constructor logs
+
+A configuration write that sets the value it already holds reverts with an `…Unchanged` error:
+
+- On a DEX handler: `setPurchasePath` (`PurchaseUniswap__PurchasePathUnchanged`), `setPurchasePathAllowed` (`PurchaseUniswap__PurchasePathPermissionUnchanged`), `setAmountOutMinimumPercent` (`PurchaseUniswap__AmountOutMinimumPercentUnchanged`), and `setMocOracle` (`PurchaseUniswap__OracleUnchanged`).
+- On any handler: `setFeeCollector` (`PurchaseFees__FeeCollectorUnchanged`).
+- On the manager: `setMinPurchasePeriod`, `setMaxSchedulesPerToken`, and `setTokenMinPurchaseAmount` (`DcaManager__MinPurchasePeriodUnchanged`, `DcaManager__MaxSchedulesPerTokenUnchanged`, `DcaManager__TokenMinPurchaseAmountUnchanged`).
+
+`setFeeRateParams` does not revert on an unchanged value. It emits an event only for each field that changes.
+
+Each constructor logs its initial settings with the same events as the matching setter. Where an event carries an old value, the constructor logs it as zero: `PurchaseUniswap__OracleSet(address(0), oracle)` and `PurchaseUniswap__AmountOutMinimumPercentSet(0, percent)`. The [integration notes](/docs/contracts/integration#configuration-events) list the events.
 
 ### Swap path
 
 - The path is Uniswap V3 `exactInput` bytes: the handler's stablecoin, then a pool fee and an intermediate token for each hop, then the last pool fee and WRBTC. An empty intermediate list is a direct pair. `poolFeeRates` must have one more entry than `intermediateTokens`.
 - The constructor installs the first path and allowlists it.
 - The owner allowlists or revokes an exact encoded path. The allowlist key is the hash of the encoded bytes. The owner cannot revoke the active path.
-- `setPurchasePath` activates a path that is already allowlisted. The owner or an allowlisted swapper can call it. Any other path reverts with `PurchaseUniswap__PurchasePathNotAllowed`.
+- `setPurchasePath` activates a path that is already allowlisted. The owner or an allowlisted swapper can call it. Any other path reverts with `PurchaseUniswap__PurchasePathNotAllowed`. Activating the path that is already active reverts with `PurchaseUniswap__PurchasePathUnchanged`.
 - A path change emits `PurchaseUniswap__NewPathSet(intermediateTokens, poolFeeRates, newPath)`. An allowlist change emits `PurchaseUniswap__PurchasePathAllowedSet`.
 - After a swap, the router's balance of each intermediate token must equal its balance before the swap. Otherwise the purchase reverts with `PurchaseUniswap__IntermediateBalanceChangedInRouter`.
 
@@ -202,8 +212,9 @@ floor = stablecoinAmount × 10^(18 − stablecoinDecimals) × amountOutMinimumPe
 - The oracle must report a valid price. Otherwise the purchase reverts with `PurchaseUniswap__OutdatedPrice`.
 - `amountOutMinimumPercent` is scaled to 1e18, so 1e18 is 100%. The handler gives the router the larger of the scaled caller minimum and the floor as `amountOutMinimum`, so the router enforces the floor. The handler does not compare the measured WRBTC with the floor. It compares the measured WRBTC only with the scaled caller minimum.
 - The floor is a loose emergency bound. The swapper's per-batch minimum is the operational bound.
-- Bounds: the floor and the safety check are at most 100%, and the floor cannot be below the safety check. To lower the floor below the safety check, the owner first lowers the safety check in a separate transaction.
-- The contract repository's deployment configuration starts with a floor of 97% and a safety check of 95%. The owner can change both within the bounds.
+- Bounds: the floor is at least 95% and at most 100%. The lower bound is the contract constant `MIN_AMOUNT_OUT_MINIMUM_PERCENT` (0.95 ether), so no owner call can remove the floor. `setAmountOutMinimumPercent` reverts with `PurchaseUniswap__AmountOutMinimumPercentTooLow` below 95% and with `PurchaseUniswap__AmountOutMinimumPercentTooHigh` above 100%. The constructor applies the same bounds.
+- The contract repository's deployment configuration starts with a floor of 97%. The owner can change it between 95% and 100%.
+- `setMocOracle` is not bounded by that constant. It rejects the zero address and the current oracle, and accepts any other address.
 - A stablecoin with more than 18 decimals is rejected at construction.
 
 ## BitChill swapper behaviour
@@ -220,7 +231,7 @@ function setTokenMinPurchaseAmount(address token, uint256 minPurchaseAmount) ext
 
 The minimum period is a whole number of UTC days and is at least one day. Each stablecoin has its own purchase minimum. A zero minimum is rejected.
 
-The owner can change a token minimum after launch. Each change emits `DcaManager__TokenMinPurchaseAmountSet(token, amount)`. The manager checks the minimum when a schedule is created and when its purchase amount is edited. An existing schedule keeps its stored amount, and a purchase does not check the minimum. A client reads the current value on chain. A create for a token with no minimum reverts with `DcaManager__TokenMinPurchaseAmountNotSet`.
+The owner can change a token minimum after launch. Setting the value it already holds reverts with `DcaManager__TokenMinPurchaseAmountUnchanged`. Each change emits `DcaManager__TokenMinPurchaseAmountSet(token, amount)`. The manager checks the minimum when a schedule is created and when its purchase amount is edited. An existing schedule keeps its stored amount, and a purchase does not check the minimum. A client reads the current value on chain. A create for a token with no minimum reverts with `DcaManager__TokenMinPurchaseAmountNotSet`.
 
 ## OperationsAdmin
 
@@ -257,7 +268,7 @@ Rates are basis points. The maximum rate cannot be above 500. The weight is appl
 ## Validation that callers hit
 
 - The deposit is greater than zero.
-- The purchase amount meets the token minimum and does not exceed the schedule principal.
+- The purchase amount meets the token minimum. At creation it also cannot exceed the deposit (`DcaManager__PurchaseAmountExceedsBalance`). `setPurchaseAmount` has no such check, so an edit can set an amount above the schedule balance. A purchase for a schedule whose balance is below its purchase amount reverts with `DcaManager__ScheduleBalanceNotEnoughForPurchase`, so the schedule does not buy until its balance covers one purchase.
 - The period is a whole number of UTC days and meets the protocol minimum.
 - The schedule id exists for that token and belongs to the caller.
 - A delete index currently points at that id.
