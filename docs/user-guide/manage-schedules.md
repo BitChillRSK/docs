@@ -11,8 +11,8 @@ You manage a schedule with the stablecoin and the decimal schedule id. The contr
 | Action | Call | What it changes |
 | --- | --- | --- |
 | Add principal | `depositToken` | Increases the schedule balance. On a LayerBank route, the call reverts if the lending market does not take exactly the deposit. |
-| Change the purchase amount | `updatePurchaseAmount` | Sets the next gross purchase |
-| Change the cadence | `updatePurchasePeriod` | Sets the next whole-day period |
+| Change the purchase amount | `setPurchaseAmount` | Sets the next gross purchase |
+| Change the cadence | `setPurchasePeriod` | Sets the next whole-day period |
 | Pause or resume purchases | `setSchedulePaused` | Blocks or allows purchases for this schedule |
 | Withdraw principal | `withdrawToken` | Returns stablecoin principal |
 | Delete | `deleteDcaSchedule` | Returns remaining principal and retires the id |

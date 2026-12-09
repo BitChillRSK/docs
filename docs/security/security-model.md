@@ -49,7 +49,7 @@ The manager uses a reentrancy guard on the user calls that change balances, edit
 
 ## Purchase limits
 
-- The purchase amount meets the token minimum and does not exceed principal.
+- The purchase amount meets the token minimum. At creation it does not exceed the deposit. An edit can set it above the schedule balance, and the schedule then does not buy until its balance covers one purchase.
 - The period is a whole number of UTC days and meets the minimum.
 - The first purchase is eligible on the creation UTC day once the swapper submits it. A later purchase becomes eligible at 00:00 UTC on the due day.
 - Missed slots are skipped. There is no catch-up.
@@ -74,6 +74,14 @@ The initial launch supports DOC only, on idle and LayerBank. Sovryn and Tropykus
 A lending route can fail to pay stablecoin, for example after an unexpected upgrade of the lending protocol. The fallback call `withdrawLendingShares` moves the caller's receipt tokens to the caller's wallet and redeems no stablecoin. It gives no guarantee of a stablecoin payout. The holder redeems the receipt tokens at the lending protocol, on its conditions. The fallback does not help when the lending protocol blocks receipt-token transfers. On LayerBank, a paused reserve blocks the call and a frozen reserve does not. See [Withdraw lending shares](/docs/contracts/core-contracts#withdraw-lending-shares).
 
 A Money on Chain redemption uses the Money on Chain price. The DOC handler passes no minimum to Money on Chain and has no oracle floor, so the scaled batch minimum is its only output check. The BitChill swapper always sends a positive DOC minimum. A DEX handler gives the router the larger of the scaled batch minimum and an oracle floor as `amountOutMinimum`, so the router enforces the floor. The handler then checks the measured output against the scaled batch minimum. Its swap path must be on the handler's allowlist. A failed check reverts the purchase. See [Purchase minimum](/docs/contracts/core-contracts#purchase-minimum) and [DEX handler settings](/docs/contracts/core-contracts#dex-handler-settings).
+
+### Oracle floor on a DEX handler
+
+The floor is a configurable percentage of the rBTC output that the Money on Chain BTC/USD oracle implies. The contract repository's deployment configuration starts it at 97%. The owner can move it between 95% and 100%. The 95% lower bound is the contract constant `MIN_AMOUNT_OUT_MINIMUM_PERCENT`, so no owner call can remove the floor.
+
+The swapper's quote-derived minimum is the normal bound on each batch. The oracle floor is the backstop for a missing or bad caller minimum.
+
+The bound applies to the percentage only. Replacing the oracle with `setMocOracle` is not bounded by it: the owner can point the handler at any non-zero oracle address that differs from the current one.
 
 ## Deployment shape
 

@@ -60,7 +60,7 @@ A purchase needs an allowlisted swapper, enough principal for the gross amount, 
 
 The DcaManager owner sets a minimum for each stablecoin and can change it after launch. The app reads the current value on chain before it accepts a schedule. The deployment configuration starts DOC at 25 DOC. A minimum is in that token's decimals: USDT0 has 6 decimals, and DOC and USDRIF have 18. A change applies to new schedules and to purchase-amount edits, not to the stored amount of an existing schedule. There is no live minimum yet, because the contracts are not deployed.
 
-The purchase amount also cannot exceed the schedule principal.
+At creation, the purchase amount also cannot exceed the deposit. A later edit can set an amount above the schedule balance. The schedule then does not buy until its balance covers one purchase, for example after a deposit or a lower purchase amount.
 
 ### Can I hold more than one schedule?
 
