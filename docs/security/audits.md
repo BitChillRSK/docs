@@ -14,9 +14,9 @@ A further audit is planned. The protocol is not deployed before that audit.
 
 | Report | Reviewer | Covers |
 | --- | --- | --- |
-| [Kann Audits, 2026-12-02](https://github.com/BitChillRSK/dca-contracts/blob/main/audits/independent/2026-12-02-Kann-Audits.pdf) | Kann Audits | The relaunch contracts (this protocol version) |
-| [Ivan Fitro, 29 April 2025](https://github.com/BitChillRSK/dca-contracts/blob/main/audits/v1/2025-04-29-Ivan-Fitro.pdf) | Ivan Fitro | The V1 protocol |
-| [Ivan Fitro, 2 June 2025](https://github.com/BitChillRSK/dca-contracts/blob/main/audits/v1/2025-06-02-Ivan-Fitro.pdf) | Ivan Fitro | The V1 protocol |
+| [Kann Audits, 2 December 2026](https://github.com/BitChillRSK/dca-contracts/blob/d518620f925674c9265e13ff266d27431e3cb522/audits/independent/2026-12-02-Kann-Audits.pdf) | Kann Audits | The relaunch contracts (this protocol version) |
+| [Ivan Fitro, 29 April 2025](https://github.com/BitChillRSK/dca-contracts/blob/d518620f925674c9265e13ff266d27431e3cb522/audits/v1/2025-04-29-Ivan-Fitro.pdf) | Ivan Fitro | The V1 protocol |
+| [Ivan Fitro, 2 June 2025](https://github.com/BitChillRSK/dca-contracts/blob/d518620f925674c9265e13ff266d27431e3cb522/audits/v1/2025-06-02-Ivan-Fitro.pdf) | Ivan Fitro | The V1 protocol |
 
 The [audits index](https://github.com/BitChillRSK/dca-contracts/blob/main/audits/README.md) in the contract repository has the scope, BitChill's own automated reviews, and the mapping from the audit issue numbers to the IDs in the Kann Audits report. Each finding in the report ends with BitChill's response.
 

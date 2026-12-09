@@ -122,7 +122,7 @@ A setter emits its `…Set` event, and each constructor logs its initial setting
 - DEX handler constructor: `PurchaseUniswap__OracleSet(address(0), oracle)`, `PurchaseUniswap__AmountOutMinimumPercentSet(0, percent)`, `PurchaseUniswap__NewPathSet`, and `PurchaseUniswap__PurchasePathAllowedSet` with `allowed` true. The old value is zero in the first two.
 - `OperationsAdmin` constructor: `OperationsAdmin__RouteRegistered(0, false)`.
 
-A setter that writes the value it already holds reverts with an `…Unchanged` error and emits nothing. See [Unchanged writes and constructor logs](/docs/contracts/core-contracts#unchanged-writes-and-constructor-logs).
+A configuration setter that writes the value it already holds reverts with an `…Unchanged` error and emits nothing. `setPurchaseAmount` and `setPurchasePeriod` are user edits, not configuration setters: they do not revert on an equal value and still emit `DcaManager__PurchaseAmountSet` or `DcaManager__PurchasePeriodSet`, with the previous and new values equal. See [Unchanged writes and constructor logs](/docs/contracts/core-contracts#unchanged-writes-and-constructor-logs).
 
 ### Event order
 

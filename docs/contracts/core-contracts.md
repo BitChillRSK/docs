@@ -185,6 +185,7 @@ A configuration write that sets the value it already holds reverts with an `…U
 
 - On a DEX handler: `setPurchasePath` (`PurchaseUniswap__PurchasePathUnchanged`), `setPurchasePathAllowed` (`PurchaseUniswap__PurchasePathPermissionUnchanged`), `setAmountOutMinimumPercent` (`PurchaseUniswap__AmountOutMinimumPercentUnchanged`), and `setMocOracle` (`PurchaseUniswap__OracleUnchanged`).
 - On any handler: `setFeeCollector` (`PurchaseFees__FeeCollectorUnchanged`).
+- On `OperationsAdmin`: `setDepositsPaused` (`OperationsAdmin__DepositsPauseUnchanged`), and `addSwapper` and `revokeSwapper` (`OperationsAdmin__SwapperUnchanged`).
 - On the manager: `setMinPurchasePeriod`, `setMaxSchedulesPerToken`, and `setTokenMinPurchaseAmount` (`DcaManager__MinPurchasePeriodUnchanged`, `DcaManager__MaxSchedulesPerTokenUnchanged`, `DcaManager__TokenMinPurchaseAmountUnchanged`).
 
 `setFeeRateParams` does not revert on an unchanged value. It emits an event only for each field that changes.
@@ -212,7 +213,7 @@ floor = stablecoinAmount × 10^(18 − stablecoinDecimals) × amountOutMinimumPe
 - The oracle must report a valid price. Otherwise the purchase reverts with `PurchaseUniswap__OutdatedPrice`.
 - `amountOutMinimumPercent` is scaled to 1e18, so 1e18 is 100%. The handler gives the router the larger of the scaled caller minimum and the floor as `amountOutMinimum`, so the router enforces the floor. The handler does not compare the measured WRBTC with the floor. It compares the measured WRBTC only with the scaled caller minimum.
 - The floor is a loose emergency bound. The swapper's per-batch minimum is the operational bound.
-- Bounds: the floor is at least 95% and at most 100%. The lower bound is the contract constant `MIN_AMOUNT_OUT_MINIMUM_PERCENT` (0.95 ether), so no owner call can remove the floor. `setAmountOutMinimumPercent` reverts with `PurchaseUniswap__AmountOutMinimumPercentTooLow` below 95% and with `PurchaseUniswap__AmountOutMinimumPercentTooHigh` above 100%. The constructor applies the same bounds.
+- Bounds: the floor is at least 95% and at most 100%. The lower bound is the contract constant `MIN_AMOUNT_OUT_MINIMUM_PERCENT` (0.95 ether), so no owner call can set the floor below 95%. The owner can still replace the oracle (see `setMocOracle` below). `setAmountOutMinimumPercent` reverts with `PurchaseUniswap__AmountOutMinimumPercentTooLow` below 95% and with `PurchaseUniswap__AmountOutMinimumPercentTooHigh` above 100%. The constructor applies the same bounds.
 - The contract repository's deployment configuration starts with a floor of 97%. The owner can change it between 95% and 100%.
 - `setMocOracle` is not bounded by that constant. It rejects the zero address and the current oracle, and accepts any other address.
 - A stablecoin with more than 18 decimals is rejected at construction.

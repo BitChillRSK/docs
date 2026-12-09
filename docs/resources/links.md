@@ -24,9 +24,9 @@ The audit status is on the [audit page](/docs/security/audits). The reports are 
 
 | Report | Covers |
 | --- | --- |
-| [Kann Audits, 2026-12-02](https://github.com/BitChillRSK/dca-contracts/blob/main/audits/independent/2026-12-02-Kann-Audits.pdf) | The relaunch contracts |
-| [Ivan Fitro, 29 April 2025](https://github.com/BitChillRSK/dca-contracts/blob/main/audits/v1/2025-04-29-Ivan-Fitro.pdf) | The V1 protocol |
-| [Ivan Fitro, 2 June 2025](https://github.com/BitChillRSK/dca-contracts/blob/main/audits/v1/2025-06-02-Ivan-Fitro.pdf) | The V1 protocol |
+| [Kann Audits, 2 December 2026](https://github.com/BitChillRSK/dca-contracts/blob/d518620f925674c9265e13ff266d27431e3cb522/audits/independent/2026-12-02-Kann-Audits.pdf) | The relaunch contracts |
+| [Ivan Fitro, 29 April 2025](https://github.com/BitChillRSK/dca-contracts/blob/d518620f925674c9265e13ff266d27431e3cb522/audits/v1/2025-04-29-Ivan-Fitro.pdf) | The V1 protocol |
+| [Ivan Fitro, 2 June 2025](https://github.com/BitChillRSK/dca-contracts/blob/d518620f925674c9265e13ff266d27431e3cb522/audits/v1/2025-06-02-Ivan-Fitro.pdf) | The V1 protocol |
 
 ## Rootstock
 

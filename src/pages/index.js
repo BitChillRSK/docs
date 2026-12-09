@@ -59,7 +59,7 @@ function HomepageFeatures() {
           />
           <Feature
             title="Your exit"
-            description="You withdraw, delete, and claim rBTC from your account. The protocol contracts are not deployed. No manual audit of this version is published."
+            description="You withdraw, delete, and claim rBTC from your account. The protocol contracts are not deployed. Kann Audits reviewed this version by hand in November 2026."
           />
         </div>
       </div>

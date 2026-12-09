@@ -77,7 +77,7 @@ A Money on Chain redemption uses the Money on Chain price. The DOC handler passe
 
 ### Oracle floor on a DEX handler
 
-The floor is a configurable percentage of the rBTC output that the Money on Chain BTC/USD oracle implies. The contract repository's deployment configuration starts it at 97%. The owner can move it between 95% and 100%. The 95% lower bound is the contract constant `MIN_AMOUNT_OUT_MINIMUM_PERCENT`, so no owner call can remove the floor.
+The floor is a configurable percentage of the rBTC output that the Money on Chain BTC/USD oracle implies. The contract repository's deployment configuration starts it at 97%. The owner can move it between 95% and 100%. The 95% lower bound is the contract constant `MIN_AMOUNT_OUT_MINIMUM_PERCENT`, so no owner call can set the percentage below 95%. The owner can still replace the oracle, as described below.
 
 The swapper's quote-derived minimum is the normal bound on each batch. The oracle floor is the backstop for a missing or bad caller minimum.
 
