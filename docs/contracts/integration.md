@@ -52,7 +52,7 @@ function createDcaSchedule(
 ) external;
 ```
 
-`purchasePeriod` is a whole number of UTC days, in seconds. `purchaseAmount` is the gross stablecoin amount and cannot exceed the deposit. Approve the handler for that token and route, for the full deposit. The handler pulls the deposit. The handler address comes from the deployment record after deployment. The protocol is not deployed, so this page does not publish a handler address.
+`purchasePeriod` is a whole number of UTC days, in seconds. `purchaseAmount` is the gross stablecoin amount. At creation it cannot exceed the deposit. A later `setPurchaseAmount` can set an amount above the schedule balance. A schedule whose balance is below its purchase amount does not buy until a deposit, an interest top-up, or a lower purchase amount lets the balance cover one purchase. Approve the handler for that token and route, for the full deposit. The handler pulls the deposit. The handler address comes from the deployment record after deployment. The protocol is not deployed, so this page does not publish a handler address.
 
 Route indexes are 0 for idle and 1 for LayerBank. The initial launch has two active pairs: DOC on index 0 and DOC on index 1. The protocol also implements USDRIF and USDT0 on both indexes. The initial launch does not assign those handlers. A create on a pair with no handler reverts, so no schedule can exist on it. Index 2 is unused on this protocol. It is not registered, and the protocol never reuses it for another venue. A DOC create with index 2 reverts with `DcaManager__TokenNotAccepted`. `withdrawAllAccumulatedRbtc` and `withdrawAllAccumulatedInterest` skip a pair with no handler, including a pair with index 2. Use a pair from the [route table](/docs/getting-started/supported-assets#route-pairs). Sovryn and Tropykus are not routes of this protocol.
 
@@ -77,28 +77,52 @@ Read the balance of one pair first with `getAccumulatedRbtcBalance(user, token, 
 
 ## Events to follow
 
+No single event is a complete record. Read these events together:
+
+| Fact | Event |
+| --- | --- |
+| Opening balance of a new schedule | `DcaManager__DcaScheduleCreated` (`depositAmount`) |
+| Later principal changes: deposit, withdrawal, purchase, interest top-up, lending-share withdrawal | `DcaManager__TokenBalanceUpdated` |
+| Schedule deleted | `DcaManager__DcaScheduleDeleted`. `refundedAmount` is the measured handler outflow, which can differ from the last balance. Creation and deletion emit no `DcaManager__TokenBalanceUpdated` |
+| Principal paid out | `TokenHandler__TokenWithdrawn` |
+| Interest paid out | `LendingHandler__InterestWithdrawn`. It does not emit `TokenHandler__TokenWithdrawn` |
+| Purchase per schedule | `PurchaseRbtc__RbtcBought`. No event reports the new cadence anchor: recompute it from the earlier anchor and the period, or read `getDcaSchedule` |
+| rBTC claimed | `PurchaseRbtc__rBtcWithdrawn` |
+
 From the manager:
 
 - `DcaManager__DcaScheduleCreated`
 - `DcaManager__TokenBalanceUpdated`
-- `DcaManager__PurchaseAmountUpdated`
-- `DcaManager__PurchasePeriodUpdated`
+- `DcaManager__PurchaseAmountSet`
+- `DcaManager__PurchasePeriodSet`
 - `DcaManager__SchedulePauseSet`
 - `DcaManager__DcaScheduleDeleted`
 - `DcaManager__ScheduleToppedUpFromInterest`
 - `DcaManager__ProtectedPurchaseWindowActivated`
+- `DcaManager__TokenMinPurchaseAmountSet`, `DcaManager__MinPurchasePeriodSet`, and `DcaManager__MaxSchedulesPerTokenSet` (see [Configuration events](#configuration-events))
 
-`withdrawLendingShares` emits only `DcaManager__TokenBalanceUpdated` on the manager side. It emits no created, deleted, or pause event.
+`DcaManager__TokenBalanceUpdated` reports the resulting principal balance, not the change. `withdrawLendingShares` emits only `DcaManager__TokenBalanceUpdated` on the manager side, and only for a schedule whose balance was nonzero. It emits no created, deleted, or pause event.
 
-The created, deleted, and balance events include the token and the decimal schedule id. The pause event includes the user and the schedule id.
+The created, deleted, and balance events include the token and the decimal schedule id. The pause event, the purchase amount event, and the purchase period event include the user and the schedule id.
 
 From a handler:
 
 - `TokenHandler__TokenDeposited` and `TokenHandler__TokenWithdrawn`
 - `PurchaseRbtc__RbtcBought`, `PurchaseRbtc__SuccessfulRbtcBatchPurchase`, and `PurchaseFees__FeeCredited`
 - `PurchaseRbtc__rBtcWithdrawn`
-- On a DEX handler (USDRIF or USDT0, not enabled at the initial launch): `PurchaseUniswap__NewPathSet`, `PurchaseUniswap__PurchasePathAllowedSet`, `PurchaseUniswap__AmountOutMinimumPercentUpdated`, `PurchaseUniswap__AmountOutMinimumSafetyCheckUpdated`, and `PurchaseUniswap__OracleUpdated`.
-- On a LayerBank handler: `LendingHandler__UserSharesUpdated`, `LendingHandler__SharesRedeemed`, `LendingHandler__SharesRedeemedBatch`, `LendingHandler__WithdrawalAmountAdjusted`, `LendingHandler__InterestWithdrawn`, and `LendingHandler__SharesWithdrawn`. A purchase emits one `LendingHandler__SharesRedeemedBatch` for the batch and no `LendingHandler__SharesRedeemed`. A user withdrawal or an interest withdrawal emits `LendingHandler__SharesRedeemed`.
+- On a DEX handler (USDRIF or USDT0, not enabled at the initial launch): `PurchaseUniswap__NewPathSet`, `PurchaseUniswap__PurchasePathAllowedSet`, `PurchaseUniswap__AmountOutMinimumPercentSet`, and `PurchaseUniswap__OracleSet`.
+- On a LayerBank handler: `LendingHandler__UserSharesUpdated`, `LendingHandler__SharesRedeemed`, `LendingHandler__SharesRedeemedBatch`, `LendingHandler__InterestWithdrawn`, and `LendingHandler__SharesWithdrawn`. A purchase emits one `LendingHandler__SharesRedeemedBatch` for the batch and no `LendingHandler__SharesRedeemed`. A user withdrawal or an interest withdrawal emits `LendingHandler__SharesRedeemed`.
+
+### Configuration events
+
+A setter emits its `…Set` event, and each constructor logs its initial settings with the same events:
+
+- Manager constructor: `DcaManager__MinPurchasePeriodSet` and `DcaManager__MaxSchedulesPerTokenSet`.
+- Handler constructor, fee settings: `PurchaseFees__FeeCollectorAddressSet`, `PurchaseFees__MinFeeRateSet`, `PurchaseFees__MaxFeeRateSet`, and `PurchaseFees__PurchaseLowerBoundSet`. `setFeeRateParams` emits one of the three rate and bound events for each field that changes, and none for a field that stays the same.
+- DEX handler constructor: `PurchaseUniswap__OracleSet(address(0), oracle)`, `PurchaseUniswap__AmountOutMinimumPercentSet(0, percent)`, `PurchaseUniswap__NewPathSet`, and `PurchaseUniswap__PurchasePathAllowedSet` with `allowed` true. The old value is zero in the first two.
+- `OperationsAdmin` constructor: `OperationsAdmin__RouteRegistered(0, false)`.
+
+A setter that writes the value it already holds reverts with an `…Unchanged` error and emits nothing. See [Unchanged writes and constructor logs](/docs/contracts/core-contracts#unchanged-writes-and-constructor-logs).
 
 ### Event order
 
@@ -111,7 +135,7 @@ The order of logs inside one transaction matters when an indexer keeps the last 
 | `createDcaSchedule` | The handler pulls the deposit and emits its events. Then the manager emits `DcaManager__DcaScheduleCreated`. |
 | `deleteDcaSchedule` | The handler pays out and emits its events. Then the manager emits `DcaManager__DcaScheduleDeleted`. |
 | A purchase | The manager emits `DcaManager__TokenBalanceUpdated` for each row. Then the handler buys and emits its purchase events. |
-| `withdrawLendingShares` | The manager emits `DcaManager__TokenBalanceUpdated(token, scheduleId, 0)` for each funded schedule on the route. It emits none for a schedule that is already at zero. Then the handler emits `LendingHandler__UserSharesUpdated(user, previous, remaining)`, then `LendingHandler__SharesWithdrawn(user, receiptToken, shares)`. |
+| `withdrawLendingShares` | The manager emits `DcaManager__TokenBalanceUpdated(token, scheduleId, 0)` for each funded schedule on the route. It emits none for a schedule that is already at zero. Then the handler emits `LendingHandler__UserSharesUpdated(user, previous, finalBook)`, then `LendingHandler__SharesWithdrawn(user, receiptToken, shares)`. |
 
 A token or a lending market can call back during a handler call. If that callback runs a purchase, the purchase logs its balance event after the balance event of the user call. The last `DcaManager__TokenBalanceUpdated` of a schedule in a transaction is therefore its stored balance. Do not assume that a manager balance event comes after the handler events of the same call.
 
@@ -124,15 +148,18 @@ event LendingHandler__SharesWithdrawn(address indexed user, address indexed rece
 ```
 
 - `shares` is in receipt-share units of the lending protocol. On LayerBank this is the scaled aToken amount. It is not a stablecoin amount. Do not add it to a stablecoin total, and do not turn it into a stablecoin value without the current index.
-- `shares` equals `previous - remaining` in the `LendingHandler__UserSharesUpdated` of the same transaction. `shares` is positive.
-- `remaining` can be above zero. Supported LayerBank rounding leaves zero or one scaled share. A lending protocol that transfers less than requested can leave more. Keep the remaining shares as booked to the user. Do not assume that they are zero. A later call can withdraw them, even when every schedule balance is zero.
+- `shares` is the measured transfer: the fall in the handler's receipt-share balance. It is positive. `LendingHandler__UserSharesUpdated` of the same transaction reports the final book, `finalBook`.
+- If exactly one booked share remains after the transfer, the handler forfeits it. The share stays on the handler, the final book is zero, and `previous - finalBook` equals `shares + 1`. Otherwise `previous - finalBook` equals `shares`.
+- A larger remainder stays booked to the user, so `finalBook` can be above zero. A lending protocol that transfers less than requested can cause it. Do not assume that `finalBook` is zero. A later call can withdraw the remaining shares, even when every schedule balance is zero.
 - `receiptToken` is the token that the handler transferred to the user.
 - The balance events are principal debits. They are not stablecoin cash payouts. A share withdrawal emits no `TokenHandler__TokenWithdrawn`, no `LendingHandler__SharesRedeemed`, and no `LendingHandler__InterestWithdrawn`. No stablecoin leaves the handler.
 - A schedule balance debit to zero in this transaction does not mean that the user received stablecoin. A cash ledger must not record a payout for it.
 
-Example with a nonzero remainder, in receipt-share units: the user holds 1,000 shares and one funded schedule. The transaction logs `DcaManager__TokenBalanceUpdated(token, scheduleId, 0)`, then `LendingHandler__UserSharesUpdated(user, 1000, 1)`, then `LendingHandler__SharesWithdrawn(user, receiptToken, 999)`. The user keeps 1 booked share. The schedule stays at balance zero. Another call can withdraw the 1 share, and it clears any schedule balance that the user funded again before it.
+Example with a one-share remainder, in receipt-share units: the user holds 1,000 booked shares and one funded schedule, and the handler transfers 999. The transaction logs `DcaManager__TokenBalanceUpdated(token, scheduleId, 0)`, then `LendingHandler__UserSharesUpdated(user, 1000, 0)`, then `LendingHandler__SharesWithdrawn(user, receiptToken, 999)`. The remaining share is forfeited and stays on the handler. The user's book is zero.
 
-A LayerBank principal withdrawal that redeems nothing emits `LendingHandler__WithdrawalAmountAdjusted(user, requested, 0)`. It emits no `TokenHandler__TokenWithdrawn`. This happens when the user's shares are worth zero. The manager still debits the requested principal.
+Example with a larger remainder: the handler transfers 998 of 1,000. The logs end with `LendingHandler__UserSharesUpdated(user, 1000, 2)` and `LendingHandler__SharesWithdrawn(user, receiptToken, 998)`. The user keeps 2 booked shares. Another call can withdraw them, and it clears any schedule balance that the user funded again before it.
+
+A LayerBank principal withdrawal that redeems nothing emits only `DcaManager__TokenBalanceUpdated`. The handler logs nothing, so there is no `TokenHandler__TokenWithdrawn`. This happens when the user's shares are worth zero. The manager still debits the requested principal.
 
 ## Checks that revert
 
@@ -143,7 +170,7 @@ User calls, examples:
 - `DcaManager__ScheduleIdIndexMismatch`
 - `DcaManager__DepositsPaused`
 - `DcaManager__SchedulePaused`
-- `DcaManager__PurchaseAmountExceedsBalance`
+- `DcaManager__PurchaseAmountExceedsBalance` (`createDcaSchedule` only)
 - `DcaManager__PurchasePeriodMustBeWholeDays`
 - `DcaManager__CannotBuyIfPurchasePeriodHasNotElapsed`
 - `DcaManager__ScheduleBalanceNotEnoughForPurchase`
