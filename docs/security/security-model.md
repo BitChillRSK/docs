@@ -4,7 +4,7 @@ sidebar_position: 2
 
 # Security model
 
-This page describes the controls in the undeployed contracts. No manual audit of this version is published. An audit is planned. The protocol is not deployed before that audit.
+This page describes the controls in the undeployed contracts. Kann Audits reviewed this version by hand in November 2026. A further audit is planned. The protocol is not deployed before that audit.
 
 ## User control
 

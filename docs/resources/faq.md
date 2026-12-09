@@ -38,7 +38,7 @@ Yes. A reviewed configuration can enable them when Rootstock DEX liquidity is de
 
 ### Is this version audited?
 
-No manual audit of this version is published. The 2025 Ivan Fitro reports cover earlier contract versions. An audit is planned. The protocol is not deployed before that audit. See [Audit status](/docs/security/audits).
+Kann Audits reviewed this version by hand in November 2026 and found no Critical, High or Medium issues. The 2025 Ivan Fitro reports cover the V1 protocol, not this version. A further audit is planned. The protocol is not deployed before that audit. See [Audit status](/docs/security/audits).
 
 ### Where are the contracts?
 
