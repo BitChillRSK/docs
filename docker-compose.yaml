@@ -1,32 +1,27 @@
-# V2 install. Run it only through .github/workflows/deploy-v2.yml or with an explicit project:
-#   docker compose -p docs-v2 --env-file .env ...
-# The service name is a network alias. It must differ from every V1 name and alias.
-name: docs-v2
-
+# Service/container name must not match public hostname (docs.bitchill.app), so internal
+# DNS doesn't resolve it to this container; Uptime Kuma and clients then hit Traefik on 443.
 services:
-  docs-app-v2:
-    container_name: docs-app-v2
-    image: bitchill-docs-v2:${V2_IMAGE_TAG:-local}
+  docs-app:
+    container_name: docs-app
+    image: bitchill-docs:latest
     build:
       context: .
       dockerfile: Dockerfile
     restart: always
     labels:
       - "bitchill.autoheal=true"
-      - "com.bitchill.install=v2"
-      # Traefik stays off unless the V2 .env sets V2_TRAEFIK_ENABLE=true and V2_PUBLIC_HOST.
-      - "traefik.enable=${V2_TRAEFIK_ENABLE:-false}"
-      - "traefik.http.routers.docs-v2.rule=Host(`${V2_PUBLIC_HOST:-docs-v2.invalid}`)"
-      - "traefik.http.routers.docs-v2.entrypoints=websecure"
-      - "traefik.http.routers.docs-v2.tls.certresolver=le"
-      - "traefik.http.services.docs-v2.loadbalancer.server.port=8080"
+      - "traefik.enable=true"
+      - "traefik.http.routers.docs.rule=Host(`docs.bitchill.app`)"
+      - "traefik.http.routers.docs.entrypoints=websecure"
+      - "traefik.http.routers.docs.tls.certresolver=le"
+      - "traefik.http.services.docs.loadbalancer.server.port=8080"
     networks:
-      bitchill-v2-network:
+      bitchill-network:
     security_opt:
       - "no-new-privileges:true"
     cap_drop:
       - ALL
 
 networks:
-  bitchill-v2-network:
+  bitchill-network:
     external: true

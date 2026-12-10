@@ -1,8 +1,16 @@
 name: Deploy V2 (manual)
 
 # Manual only. No push, pull_request or schedule trigger. It never touches V1.
-# check: fetch, detached checkout of the commit, preflight checks 1 to 8, build images. Starts and stops nothing.
-# start: the same, then `up -d` and a health wait.
+# After launch the owner may add a push trigger. It would pass `github.sha` as `sha` and `mode=start`.
+# Not now.
+#
+# Guards come from this workflow, not from the commit that is deployed:
+# - it refuses to run unless it is dispatched from refs/heads/main;
+# - the scripts that run on the server are streamed from this checkout of main;
+# - `sha` must be on main and its CI workflow must have completed with success.
+#
+# check: build in a temporary worktree, tag the image check-<sha12>. Nothing that production runs changes.
+# start: detached checkout of the commit in /home/bitchill/v2/docs, build, `up -d`, postcheck, tag :live.
 # Target: /home/bitchill/v2/docs, Compose project docs-v2.
 # The old deployment-lock workflow stays in place and is not changed by this one.
 
@@ -10,11 +18,11 @@ on:
   workflow_dispatch:
     inputs:
       sha:
-        description: Full 40-character commit SHA to deploy
+        description: Full 40-character commit SHA to deploy. It must be on main.
         required: true
         type: string
       mode:
-        description: check (build only) or start
+        description: check (build only, nothing production runs changes) or start
         required: true
         default: check
         type: choice
@@ -24,59 +32,92 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: deploy-v2-docs
   cancel-in-progress: false
 
 jobs:
-  deploy-v2:
-    name: V2 ${{ inputs.mode }}
+  guard:
+    name: Guard
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    environment: production-v2
+    timeout-minutes: 15
     steps:
-      - name: Validate inputs
+      - name: Validate inputs and the dispatch ref
         env:
           SHA: ${{ inputs.sha }}
           MODE: ${{ inputs.mode }}
+          REF: ${{ github.ref }}
         run: |
           set -euo pipefail
+          [[ "$REF" == "refs/heads/main" ]] || { echo "::error::Dispatch this workflow from main. It was dispatched from the ref: $REF"; exit 1; }
           [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::sha must be a full 40-character lowercase commit"; exit 1; }
           [[ "$MODE" == "check" || "$MODE" == "start" ]] || { echo "::error::mode must be check or start"; exit 1; }
 
-      - name: Checkout (for the remote script and the SHA check)
-        uses: actions/checkout@v7
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Run the preflight tests
-        run: bash deploy/v2/test/preflight.test.sh
-
-      - name: Check that the commit exists in the repository
+      - name: The commit is on main
         env:
           SHA: ${{ inputs.sha }}
-        run: git cat-file -e "${SHA}^{commit}"
+        run: |
+          set -euo pipefail
+          git cat-file -e "${SHA}^{commit}"
+          git merge-base --is-ancestor "$SHA" origin/main || { echo "::error::The commit is not on main"; exit 1; }
 
-      - name: Setup SSH
-        uses: webfactory/ssh-agent@v0.10.0
+      - name: CI completed with success on the commit
+        env:
+          SHA: ${{ inputs.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC2016  # jq program, not shell
+          result="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${SHA}&per_page=100" \
+            | jq -r --arg sha "$SHA" '[.workflow_runs[] | select(.head_sha == $sha)] | sort_by(.created_at) | last | "\(.status) \(.conclusion)"')"
+          echo "Latest CI run for the commit: ${result:-none}"
+          [[ "$result" == "completed success" ]] || { echo "::error::CI has not completed with success on this commit"; exit 1; }
+
+      - name: Preflight tests
+        run: bash deploy/v2/test/preflight.test.sh
+
+  deploy-v2:
+    name: V2 ${{ inputs.mode }}
+    needs: guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production-v2
+    steps:
+      - name: Checkout main (the scripts that run on the server)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ssh-private-key: ${{ secrets.V2_SSH_PRIVATE_KEY }}
+          persist-credentials: false
 
       - name: Run on the V2 server
         env:
           V2_SSH_HOST: ${{ secrets.V2_SSH_HOST }}
           V2_SSH_USER: ${{ secrets.V2_SSH_USER }}
+          V2_SSH_PRIVATE_KEY: ${{ secrets.V2_SSH_PRIVATE_KEY }}
+          V2_SSH_KNOWN_HOSTS: ${{ secrets.V2_SSH_KNOWN_HOSTS }}
           SHA: ${{ inputs.sha }}
           MODE: ${{ inputs.mode }}
         run: |
           set -euo pipefail
-          for v in V2_SSH_HOST V2_SSH_USER; do
+          for v in V2_SSH_HOST V2_SSH_USER V2_SSH_PRIVATE_KEY V2_SSH_KNOWN_HOSTS; do
             [[ -n "${!v}" ]] || { echo "::error::Secret $v is empty. Create it in the production-v2 environment."; exit 1; }
           done
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] && [[ "$MODE" == "check" || "$MODE" == "start" ]]
+          umask 077
           mkdir -p ~/.ssh
-          ssh-keyscan -H "$V2_SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
-          [[ -s ~/.ssh/known_hosts ]] || { echo "::error::Could not read the host key"; exit 1; }
-          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$V2_SSH_USER@$V2_SSH_HOST" \
-            bash -s -- "$SHA" "$MODE" < deploy/v2/remote.sh
+          printf '%s\n' "$V2_SSH_PRIVATE_KEY" > ~/.ssh/v2_key
+          printf '%s\n' "$V2_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          tar -czf bundle.tgz -C deploy/v2 remote.sh preflight.sh postcheck.sh v1-names.txt
+          # SHA and MODE are validated above. The remote scripts run from a temporary directory.
+          # shellcheck disable=SC2016  # the remote shell expands $d
+          remote='d=$(mktemp -d) && trap "rm -rf \"$d\"" EXIT && tar -xzf - -C "$d" && bash "$d/remote.sh" '"$SHA $MODE"
+          ssh -i ~/.ssh/v2_key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            "$V2_SSH_USER@$V2_SSH_HOST" "$remote" < bundle.tgz
+          rm -f ~/.ssh/v2_key

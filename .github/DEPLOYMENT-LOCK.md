@@ -27,5 +27,6 @@ After each merge of relaunch changes into `main`, confirm again that this lock i
 ## V2 manual deployment
 
 `.github/workflows/deploy-v2.yml` is a manual-only workflow (`workflow_dispatch`, inputs `sha` and `mode`). It does not replace this lock: the lock workflow stays, and no workflow deploys on push.
-It uses the GitHub environment `production-v2` and the secrets `V2_SSH_HOST`, `V2_SSH_USER` and `V2_SSH_PRIVATE_KEY`. It works only in `/home/bitchill/v2/docs` with the Compose project `docs-v2`.
-Mode `check` runs the preflight checks and builds the image. Mode `start` also starts the container.
+It runs only when dispatched from `main`. The commit must be on `main` and its CI must have completed with success. The scripts that run on the server come from the workflow checkout, not from the commit.
+It uses the GitHub environment `production-v2` and the secrets `V2_SSH_HOST`, `V2_SSH_USER`, `V2_SSH_PRIVATE_KEY` and `V2_SSH_KNOWN_HOSTS` (the pinned host key). It works only in `/home/bitchill/v2/docs` with `docker-compose.v2.yaml` and the Compose project `docs-v2`.
+Mode `check` builds in a temporary worktree and changes nothing that production runs. Mode `start` checks out the commit in the live directory, builds, starts the container and tags the image `live`.
