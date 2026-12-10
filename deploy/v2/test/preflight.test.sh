@@ -129,6 +129,28 @@ expect_fail "legacy Host: syntax cannot be parsed" 3 "${good[@]}" --compose-file
 host_file sni 'Host(`rehearsal.example.invalid`) || HostSNI(`dca.bitchill.app`)'
 expect_fail "HostSNI next to Host cannot be parsed" 3 "${good[@]}" --compose-file "$tmp/sni.yaml"
 
+# A router with no rule, and a rule with no Host(), both fail. A service name does not.
+awk '
+  /traefik\.http\.routers\.[A-Za-z0-9-]*\.rule=/ { next }
+  { print }
+  /bitchill.autoheal=true/ {
+    print "      - \"traefik.http.services.svc-v2.loadbalancer.server.port=8080\""
+  }
+' "$repo_root/docker-compose.v2.yaml" > "$tmp/norule.yaml"
+out="$(run "${good[@]}" --compose-file "$tmp/norule.yaml" || true)"
+if grep -q "^preflight\[3\] hostname: FAIL .*has no Host()" <<<"$out" && ! grep -q 'svc-v2' <<<"$out"; then
+  pass "a router with no rule fails"
+else
+  nok "a router with no rule must fail"; echo "$out"
+fi
+host_file nohost 'PathPrefix(`/`)'
+out="$(run "${good[@]}" --compose-file "$tmp/nohost.yaml" || true)"
+if grep -q "^preflight\[3\] hostname: FAIL .*has no Host()" <<<"$out" && ! grep -q 'no router rule names a V1 hostname' <<<"$out"; then
+  pass "a rule with no Host() fails"
+else
+  nok "a rule with no Host() must fail"; echo "$out"
+fi
+
 # Bundle: run the command that the workflow runs and check that every bundled file exists.
 wf_cmd="$(grep -E '^[[:space:]]*bash deploy/v2/bundle\.sh bundle\.tgz' "$repo_root/.github/workflows/deploy-v2.yml" | sed 's/^[[:space:]]*//' | head -1)"
 if [[ -n "$wf_cmd" ]]; then

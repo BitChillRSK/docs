@@ -200,15 +200,21 @@ else
     else fail 3 names "V1 or non-V2 names:$bad"; fi
 
     # Hostnames come from the rendered router rules, not from raw .env text.
-    hbad='' hparse=''
-    while IFS= read -r rule; do
+    # A router with no rule, or a rule that has no Host(), fails. A service name is not a router.
+    hbad='' hparse='' hnohost=''
+    while IFS=$'\t' read -r router rule; do
+      [[ -n "$router" ]] || continue
+      if [[ -z "$rule" ]]; then hnohost="${hnohost:+$hnohost }router '$router' has no Host();"; continue; fi
       if ! parse_rule_hosts "$rule"; then hparse="$hparse [$PARSE_ERR]"; continue; fi
+      if [[ -z "$PARSED_HOSTS" ]]; then hnohost="${hnohost:+$hnohost }router '$router' has no Host();"; continue; fi
       for h in $PARSED_HOSTS; do
         v1_has host "$h" && hbad="$hbad $h"
       done
-    done < <(printf '%s' "$cfg" | jq -r '[.services[].labels // {} | to_entries[] | select(.key | test("^traefik\\.http\\.routers\\.[^.]+\\.rule$")) | .value] | .[]')
+    done < <(printf '%s' "$cfg" | jq -r '[.services[] | (.labels // {}) as $labels | [$labels | keys[] | select(test("^traefik\\.http\\.routers\\.[^.]+\\.")) | split(".")[3]] | unique[] | . as $name | [$name, ($labels["traefik.http.routers.\($name).rule"] // "")] | @tsv] | .[]')
     if [[ -n "$hparse" ]]; then
       fail 3 hostname "a router rule cannot be parsed:$hparse"
+    elif [[ -n "$hnohost" ]]; then
+      fail 3 hostname "$hnohost"
     elif [[ -z "$hbad" ]]; then
       ok 3 hostname "no router rule names a V1 hostname"
     elif [[ "$override" == "yes" && "$traefik" == "true" ]]; then
