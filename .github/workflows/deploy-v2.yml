@@ -100,10 +100,10 @@ jobs:
 
       - name: Run on the V2 server
         env:
-          V2_SSH_HOST: ${{ secrets.V2_SSH_HOST }}
-          V2_SSH_USER: ${{ secrets.V2_SSH_USER }}
-          V2_SSH_PRIVATE_KEY: ${{ secrets.V2_SSH_PRIVATE_KEY }}
-          V2_SSH_KNOWN_HOSTS: ${{ secrets.V2_SSH_KNOWN_HOSTS }}
+          V2_SSH_HOST: ${{ secrets.SSH_HOST }}
+          V2_SSH_USER: ${{ secrets.SSH_USER }}
+          V2_SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          V2_SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
           SHA: ${{ inputs.sha }}
           MODE: ${{ inputs.mode }}
         run: |
