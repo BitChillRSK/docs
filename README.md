@@ -62,3 +62,7 @@ docs/
 ## License
 
 MIT
+
+## V2 deployment (manual only)
+
+Nothing deploys on push. Run the workflow `Deploy V2 (manual)` with a full commit SHA and the mode `check` (build only) or `start`. It works in `/home/bitchill/v2/docs` with the Compose project `docs-v2` and uses the GitHub environment `production-v2`. The V2 `.env` keys are in `.env.v2.example`.

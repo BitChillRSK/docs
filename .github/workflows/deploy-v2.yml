@@ -1,0 +1,82 @@
+name: Deploy V2 (manual)
+
+# Manual only. No push, pull_request or schedule trigger. It never touches V1.
+# check: fetch, detached checkout of the commit, preflight checks 1 to 8, build images. Starts and stops nothing.
+# start: the same, then `up -d` and a health wait.
+# Target: /home/bitchill/v2/docs, Compose project docs-v2.
+# The old deployment-lock workflow stays in place and is not changed by this one.
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Full 40-character commit SHA to deploy
+        required: true
+        type: string
+      mode:
+        description: check (build only) or start
+        required: true
+        default: check
+        type: choice
+        options:
+          - check
+          - start
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-v2-docs
+  cancel-in-progress: false
+
+jobs:
+  deploy-v2:
+    name: V2 ${{ inputs.mode }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production-v2
+    steps:
+      - name: Validate inputs
+        env:
+          SHA: ${{ inputs.sha }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          set -euo pipefail
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::sha must be a full 40-character lowercase commit"; exit 1; }
+          [[ "$MODE" == "check" || "$MODE" == "start" ]] || { echo "::error::mode must be check or start"; exit 1; }
+
+      - name: Checkout (for the remote script and the SHA check)
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Run the preflight tests
+        run: bash deploy/v2/test/preflight.test.sh
+
+      - name: Check that the commit exists in the repository
+        env:
+          SHA: ${{ inputs.sha }}
+        run: git cat-file -e "${SHA}^{commit}"
+
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.V2_SSH_PRIVATE_KEY }}
+
+      - name: Run on the V2 server
+        env:
+          V2_SSH_HOST: ${{ secrets.V2_SSH_HOST }}
+          V2_SSH_USER: ${{ secrets.V2_SSH_USER }}
+          SHA: ${{ inputs.sha }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          set -euo pipefail
+          for v in V2_SSH_HOST V2_SSH_USER; do
+            [[ -n "${!v}" ]] || { echo "::error::Secret $v is empty. Create it in the production-v2 environment."; exit 1; }
+          done
+          mkdir -p ~/.ssh
+          ssh-keyscan -H "$V2_SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          [[ -s ~/.ssh/known_hosts ]] || { echo "::error::Could not read the host key"; exit 1; }
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$V2_SSH_USER@$V2_SSH_HOST" \
+            bash -s -- "$SHA" "$MODE" < deploy/v2/remote.sh

@@ -23,3 +23,9 @@ The owner does these steps before a reviewed change removes the lock:
 7. Replace this lock with a reviewed deployment workflow for that approved target.
 
 After each merge of relaunch changes into `main`, confirm again that this lock is present and that no workflow deploys on push, before any manual release action.
+
+## V2 manual deployment
+
+`.github/workflows/deploy-v2.yml` is a manual-only workflow (`workflow_dispatch`, inputs `sha` and `mode`). It does not replace this lock: the lock workflow stays, and no workflow deploys on push.
+It uses the GitHub environment `production-v2` and the secrets `V2_SSH_HOST`, `V2_SSH_USER` and `V2_SSH_PRIVATE_KEY`. It works only in `/home/bitchill/v2/docs` with the Compose project `docs-v2`.
+Mode `check` runs the preflight checks and builds the image. Mode `start` also starts the container.
