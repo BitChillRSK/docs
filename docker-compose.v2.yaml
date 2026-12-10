@@ -6,7 +6,7 @@ name: docs-v2
 services:
   docs-app-v2:
     container_name: docs-app-v2
-    image: bitchill-docs-v2:${V2_IMAGE_TAG:-local}
+    image: bitchill-docs-v2:${V2_IMAGE_TAG:?V2_IMAGE_TAG is required}
     build:
       context: .
       dockerfile: Dockerfile

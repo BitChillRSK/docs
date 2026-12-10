@@ -47,7 +47,9 @@ expect_wrong_call() {
   run "$@" >/dev/null || rc=$?
   if [[ "$rc" -eq 2 ]]; then pass "$name (exit 2)"; else nok "$name: exit $rc, expected 2"; fi
 }
-good=(--sha "$sha" --code-dir "$live" --live-dir "$live" --project docs-v2)
+sha12="${sha:0:12}"
+tag="check-$sha12"
+good=(--sha "$sha" --code-dir "$live" --live-dir "$live" --project docs-v2 --image-tag "$tag")
 
 # The repository keeps .env out of git and out of images.
 if (cd "$live" && git check-ignore -q .env) && grep -qx '.env' "$repo_root/.dockerignore"; then pass ".env is in .gitignore and .dockerignore"; else nok ".env must be in .gitignore and .dockerignore"; fi
@@ -57,7 +59,7 @@ out="$(run "${good[@]}")" && [[ "$(tail -1 <<<"$out")" == "preflight: PASS" ]] &
 
 # Check mode: the code is a separate worktree, the live checkout is not the code directory.
 git -C "$live" worktree add -q --detach "$tmp/wt" "$sha"
-if run --sha "$sha" --code-dir "$tmp/wt" --live-dir "$live" --project docs-v2 >/dev/null; then pass "a check worktree as code directory passes"; else nok "a check worktree must pass"; fi
+if run --sha "$sha" --code-dir "$tmp/wt" --live-dir "$live" --project docs-v2 --image-tag "$tag" >/dev/null; then pass "a check worktree as code directory passes"; else nok "a check worktree must pass"; fi
 git -C "$live" worktree remove --force "$tmp/wt"
 
 # Check 2: a volume without the V2 label.
@@ -80,10 +82,10 @@ expect_fail "unlabelled volume" 2 "${good[@]}" --compose-file "$tmp/unlabelled.y
 
 # Check 3: V1 names, project, directory, COMPOSE_* keys, hostnames.
 expect_fail "V1 compose names" 3 "${good[@]}" --compose-file "$here/v1-compose.yaml"
-expect_fail "V1 project" 3 --sha "$sha" --code-dir "$live" --live-dir "$live" --project docs
-expect_wrong_call "implicit project" --sha "$sha" --code-dir "$live" --live-dir "$live" --project ""
+expect_fail "V1 project" 3 --sha "$sha" --code-dir "$live" --live-dir "$live" --project docs --image-tag "$tag"
+expect_wrong_call "implicit project" --sha "$sha" --code-dir "$live" --live-dir "$live" --project "" --image-tag "$tag"
 mkdir -p "$tmp/other/docs"
-expect_fail "directory outside V2 base" 3 --sha "$sha" --code-dir "$live" --live-dir "$tmp/other/docs" --project docs-v2 --env-file "$live/.env"
+expect_fail "directory outside V2 base" 3 --sha "$sha" --code-dir "$live" --live-dir "$tmp/other/docs" --project docs-v2 --image-tag "$tag" --env-file "$live/.env"
 EXTRA='COMPOSE_FILE=docker-compose.yaml' write_env; expect_fail "COMPOSE_FILE in .env" 3 "${good[@]}"
 TRAEFIK=true HOST=dca.bitchill.app write_env; expect_fail "V1 hostname with Traefik on" 3 "${good[@]}"
 TRAEFIK=true HOST='DCA.Bitchill.App.' write_env; expect_fail "V1 hostname, upper case, trailing dot" 3 "${good[@]}"
@@ -93,10 +95,62 @@ out="$(run "${good[@]}")" && grep -q "WARNING: V2_CUTOVER_HOSTNAME_OK=yes" <<<"$
 TRAEFIK=true HOST=rehearsal.example.invalid write_env
 run "${good[@]}" >/dev/null && pass "Traefik on with a V2 host passes" || nok "Traefik on with a V2 host"
 
-# Check 8: code. Input validation exits 2; a wrong commit exits 1.
 write_env
-expect_fail "wrong commit" 8 --sha 0000000000000000000000000000000000000000 --code-dir "$live" --live-dir "$live" --project docs-v2
-expect_wrong_call "short sha" --sha "${sha:0:12}" --code-dir "$live" --live-dir "$live" --project docs-v2
+# Image tag: only the tag that this run intends passes. The reviewer case: a hard-coded :live image
+# with a check run must FAIL; so must another tag, a start tag in check, and another image name.
+sed 's#image: bitchill-docs-v2:.*#image: bitchill-docs-v2:live#' "$repo_root/docker-compose.v2.yaml" > "$tmp/live-tag.yaml"
+expect_fail "hard-coded :live image with a check tag" 3 "${good[@]}" --compose-file "$tmp/live-tag.yaml"
+sed "s#image: bitchill-docs-v2:.*#image: bitchill-docs-v2:$sha12#" "$repo_root/docker-compose.v2.yaml" > "$tmp/start-tag.yaml"
+expect_fail "a start tag rendered in a check run" 3 "${good[@]}" --compose-file "$tmp/start-tag.yaml"
+sed 's#image: bitchill-docs-v2:.*#image: bitchill-docs-v2:latest#' "$repo_root/docker-compose.v2.yaml" > "$tmp/latest-tag.yaml"
+expect_fail "hard-coded :latest image" 3 "${good[@]}" --compose-file "$tmp/latest-tag.yaml"
+run --sha "$sha" --code-dir "$live" --live-dir "$live" --project docs-v2 --image-tag "$sha12" --compose-file "$tmp/start-tag.yaml" >/dev/null && pass "the start tag <sha12> passes in start" || nok "the start tag must pass in start"
+expect_wrong_call "missing image tag" --sha "$sha" --code-dir "$live" --live-dir "$live" --project docs-v2
+expect_wrong_call "image tag of another commit" --sha "$sha" --code-dir "$live" --live-dir "$live" --project docs-v2 --image-tag check-000000000000
+expect_wrong_call "image tag :live" --sha "$sha" --code-dir "$live" --live-dir "$live" --project docs-v2 --image-tag live
+if grep -q 'V2_IMAGE_TAG:?' "$repo_root/docker-compose.v2.yaml" && ! grep -qE 'V2_IMAGE_TAG:-' "$repo_root/docker-compose.v2.yaml"; then pass "docker-compose.v2.yaml requires V2_IMAGE_TAG, no default"; else nok "V2_IMAGE_TAG must be required"; fi
+
+# Hostnames: backtick and quoted literals are parsed; any form that cannot be parsed fails.
+host_file() { # name, rule
+  sed "s#\(traefik.http.routers.[A-Za-z0-9-]*.rule=\).*\"#\1$2\"#" "$repo_root/docker-compose.v2.yaml" > "$tmp/$1.yaml"
+}
+host_file quoted 'Host(\\"rehearsal.example.invalid\\")'
+run "${good[@]}" --compose-file "$tmp/quoted.yaml" >/dev/null && pass "a quoted host literal parses and passes" || nok "a quoted host literal must pass"
+host_file v1q 'Host(\\"DCA.Bitchill.App.\\")'
+expect_fail "V1 hostname, quoted, upper case, trailing dot" 3 "${good[@]}" --compose-file "$tmp/v1q.yaml"
+host_file v1b 'Host(`dca.bitchill.app`, `rehearsal.example.invalid`)'
+expect_fail "V1 hostname in a list" 3 "${good[@]}" --compose-file "$tmp/v1b.yaml"
+host_file regexp 'HostRegexp(`{sub:[a-z]+}.bitchill.app`)'
+expect_fail "HostRegexp cannot be parsed" 3 "${good[@]}" --compose-file "$tmp/regexp.yaml"
+host_file bare 'Host(dca.bitchill.app)'
+expect_fail "unquoted literal cannot be parsed" 3 "${good[@]}" --compose-file "$tmp/bare.yaml"
+host_file legacy 'Host:dca.bitchill.app'
+expect_fail "legacy Host: syntax cannot be parsed" 3 "${good[@]}" --compose-file "$tmp/legacy.yaml"
+host_file sni 'Host(`rehearsal.example.invalid`) || HostSNI(`dca.bitchill.app`)'
+expect_fail "HostSNI next to Host cannot be parsed" 3 "${good[@]}" --compose-file "$tmp/sni.yaml"
+
+# Bundle: run the command that the workflow runs and check that every bundled file exists.
+wf_cmd="$(grep -E '^[[:space:]]*bash deploy/v2/bundle\.sh bundle\.tgz' "$repo_root/.github/workflows/deploy-v2.yml" | sed 's/^[[:space:]]*//' | head -1)"
+if [[ -n "$wf_cmd" ]]; then
+  (cd "$repo_root" && eval "${wf_cmd/bundle.tgz/$tmp/bundle.tgz}") && pass "the workflow bundling command runs" || nok "the workflow bundling command failed"
+  mkdir -p "$tmp/unpacked"; tar -xzf "$tmp/bundle.tgz" -C "$tmp/unpacked"
+  missing=''
+  for f in remote.sh preflight.sh postcheck.sh v1-names.txt; do [[ -s "$tmp/unpacked/$f" ]] || missing="$missing $f"; done
+  # Everything remote.sh runs from its own directory must be in the bundle.
+  # shellcheck disable=SC2013  # file names have no spaces
+  for f in $(grep -oE '\$here/[A-Za-z0-9_.-]+' "$repo_root/deploy/v2/remote.sh" | sed 's#.*/##' | sort -u); do [[ -s "$tmp/unpacked/$f" ]] || missing="$missing $f"; done
+  if [[ -z "$missing" ]]; then pass "bundle holds every file that remote.sh needs"; else nok "bundle is missing:$missing"; fi
+else nok "the workflow does not run deploy/v2/bundle.sh bundle.tgz"; fi
+rc=0; bash "$repo_root/deploy/v2/bundle.sh" >/dev/null 2>&1 || rc=$?
+[[ "$rc" -eq 2 ]] && pass "bundle.sh without an argument (exit 2)" || nok "bundle.sh exit $rc, expected 2"
+mkdir -p "$tmp/emptybundle"; cp "$repo_root/deploy/v2/bundle.sh" "$tmp/emptybundle/"
+rc=0; bash "$tmp/emptybundle/bundle.sh" "$tmp/x.tgz" >/dev/null 2>&1 || rc=$?
+[[ "$rc" -eq 1 ]] && pass "bundle.sh fails when a file is missing (exit 1)" || nok "bundle.sh with a missing file: exit $rc, expected 1"
+
+# Check 8: commit. Input validation exits 2; a wrong commit exits 1.
+write_env
+expect_fail "wrong commit" 8 --sha 0000000000000000000000000000000000000000 --code-dir "$live" --live-dir "$live" --project docs-v2 --image-tag check-000000000000
+expect_wrong_call "short sha" --sha "${sha:0:12}" --code-dir "$live" --live-dir "$live" --project docs-v2 --image-tag "$tag"
 echo dirty > "$live/untracked.txt"
 expect_fail "dirty tree" 8 "${good[@]}"
 rm "$live/untracked.txt"
@@ -115,6 +169,11 @@ if grep -q 'env -i' "$rs" && grep -q -- '-f "$code_dir/docker-compose.v2.yaml"' 
   && grep -q 'worktree add' "$rs" && ! grep -q 'stash' "$rs"; then
   pass "remote.sh: clean environment, explicit V2 file, sha on main, check in a worktree"
 else nok "remote.sh rules"; fi
+
+# :live is set only after the postcheck passes; the push-trigger comment names workflow_run.
+pc="$(grep -n 'postcheck.sh" --container' "$rs" | tail -1 | cut -d: -f1)"; lv="$(grep -n ':live"' "$rs" | tail -1 | cut -d: -f1)"
+if [[ -n "$pc" && -n "$lv" && "$pc" -lt "$lv" ]]; then pass "remote.sh: :live is tagged after the postcheck"; else nok "remote.sh: :live must come after the postcheck"; fi
+if grep -q 'push trigger' "$wf" && grep -q 'workflow_run' "$wf"; then pass "workflow: the push-trigger comment names workflow_run"; else nok "workflow comment must mention workflow_run"; fi
 
 echo "Checks 1, 4, 5, 6 and 7 do not apply to docs (reported as skip)."
 echo "$passed passed, $failed failed"

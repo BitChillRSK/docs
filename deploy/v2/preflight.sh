@@ -4,7 +4,8 @@
 # deploy-v2.yml streams this file from the workflow checkout. The commit that is deployed never supplies it.
 #
 # Usage: preflight.sh --sha <40-hex> --code-dir <dir> --live-dir <dir> --project <name>
-#                     [--env-file <file>] [--compose-file <file>] [--names-file <file>]
+#                     --image-tag <tag> [--env-file <file>] [--compose-file <file>] [--names-file <file>]
+#   image-tag the tag this run intends: check-<sha12> in check, <sha12> in start. Every rendered image tag must equal it.
 #   code-dir  the tree that will be built (the live checkout, or a check worktree). HEAD must equal sha.
 #   live-dir  the V2 install directory. It holds the V2 .env.
 # Environment (tests only): V2_BASE_DIR, default /home/bitchill/v2
@@ -17,13 +18,14 @@ set -euo pipefail
 REPO=docs
 V2_NETWORK=bitchill-v2-network
 
-sha='' code_dir='' live_dir='' project='' env_file='' compose_file='' names_file=''
+sha='' code_dir='' live_dir='' project='' image_tag='' env_file='' compose_file='' names_file=''
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --sha) sha="${2:-}"; shift 2 ;;
     --code-dir) code_dir="${2:-}"; shift 2 ;;
     --live-dir) live_dir="${2:-}"; shift 2 ;;
     --project) project="${2:-}"; shift 2 ;;
+    --image-tag) image_tag="${2:-}"; shift 2 ;;
     --env-file) env_file="${2:-}"; shift 2 ;;
     --compose-file) compose_file="${2:-}"; shift 2 ;;
     --names-file) names_file="${2:-}"; shift 2 ;;
@@ -32,6 +34,8 @@ while [[ $# -gt 0 ]]; do
 done
 [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "preflight: wrong call: --sha must be a full 40-character lowercase commit" >&2; exit 2; }
 [[ -n "$code_dir" && -n "$live_dir" && -n "$project" ]] || { echo "preflight: wrong call: --code-dir, --live-dir and --project are required" >&2; exit 2; }
+[[ "$image_tag" =~ ^(check-)?[0-9a-f]{12}$ ]] || { echo "preflight: wrong call: --image-tag must be <sha12> or check-<sha12>" >&2; exit 2; }
+[[ "$image_tag" == "check-${sha:0:12}" || "$image_tag" == "${sha:0:12}" ]] || { echo "preflight: wrong call: --image-tag does not belong to --sha" >&2; exit 2; }
 env_file="${env_file:-$live_dir/.env}"
 compose_file="${compose_file:-$code_dir/docker-compose.v2.yaml}"
 names_file="${names_file:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/v1-names.txt}"
@@ -48,6 +52,35 @@ clean() {
   local a=("PATH=$PATH" "HOME=${HOME:-/}") k
   for k in $(compgen -e); do case "$k" in DOCKER_*) a+=("$k=${!k}") ;; esac; done
   env -i "${a[@]}" "$@"
+}
+
+# Parse the hosts of one Traefik rule into PARSED_HOSTS (lower case, trailing dot stripped).
+# Returns 1 and sets PARSE_ERR for any form that it cannot parse: HostRegexp, HostSNI, the legacy Host:
+# syntax, an unquoted literal or an empty list. Backtick and quoted literals are both read.
+PARSED_HOSTS='' PARSE_ERR=''
+parse_rule_hosts() {
+  local rule="$1" all parsed=0 args tok toks h
+  PARSED_HOSTS='' PARSE_ERR=''
+  all="$(printf '%s' "$rule" | grep -oiE 'host[a-z]*[[:space:]]*[(:]' | wc -l | tr -d ' ')"
+  while IFS= read -r args; do
+    [[ -n "$args" ]] || continue
+    parsed=$((parsed + 1))
+    args="${args#*(}"
+    args="${args%)}"
+    IFS=',' read -r -a toks <<<"$args"
+    [[ "${#toks[@]}" -gt 0 ]] || { PARSE_ERR="empty Host() in: $rule"; return 1; }
+    for tok in "${toks[@]}"; do
+      if [[ "$tok" =~ ^[[:space:]]*\`([^\`]+)\`[[:space:]]*$ ]] || [[ "$tok" =~ ^[[:space:]]*\"([^\"]+)\"[[:space:]]*$ ]]; then
+        h="${BASH_REMATCH[1]}"
+        h="$(printf '%s' "$h" | tr '[:upper:]' '[:lower:]')"
+        PARSED_HOSTS="$PARSED_HOSTS ${h%.}"
+      else
+        PARSE_ERR="a Host() literal is neither backtick nor quote delimited in: $rule"; return 1
+      fi
+    done
+  done < <(printf '%s' "$rule" | grep -oiE 'host\([^)]*\)')
+  if [[ "$all" -ne "$parsed" ]]; then PARSE_ERR="a host matcher other than a plain Host() in: $rule"; return 1; fi
+  return 0
 }
 
 # Read KEY=VALUE lines without executing them. Later lines win, as in Compose.
@@ -73,8 +106,6 @@ load_env() {
   done < "$1"
 }
 getenv() { local n="ENV_$1"; printf '%s' "${!n-}"; }
-
-echo "preflight: V2 checks for $REPO"
 
 # Check 3: the install directory.
 base="${V2_BASE_DIR:-/home/bitchill/v2}"
@@ -130,7 +161,7 @@ if ! command -v docker >/dev/null 2>&1 || ! command -v jq >/dev/null 2>&1; then
   fail 3 compose "docker and jq are required to render the Compose configuration"
 else
   cfg_err="$(mktemp)"
-  if cfg="$(clean V2_IMAGE_TAG=preflight docker compose -f "$compose_file" -p "$project" --env-file "$env_file" config --format json 2>"$cfg_err")"; then
+  if cfg="$(clean "V2_IMAGE_TAG=$image_tag" docker compose -f "$compose_file" -p "$project" --env-file "$env_file" config --format json 2>"$cfg_err")"; then
     bad=''
     for s in $(printf '%s' "$cfg" | jq -r '.services | keys[]'); do
       { v1_has service "$s" || v1_has alias "$s"; } && bad="$bad service:$s"
@@ -146,6 +177,7 @@ else
       else
         [[ "$img_repo" == *-v2 ]] || bad="$bad image-not-v2:$img_repo"
         v1_has image "$img_repo" && bad="$bad image:$img_repo"
+        [[ "$img" == "$img_repo:$image_tag" ]] || bad="$bad image-tag-is-not-$image_tag:$img"
       fi
       for a in $(printf '%s' "$cfg" | jq -r --arg s "$s" '.services[$s].networks // {} | to_entries[] | .value.aliases // [] | .[]'); do
         v1_has alias "$a" && bad="$bad alias:$a"
@@ -168,12 +200,16 @@ else
     else fail 3 names "V1 or non-V2 names:$bad"; fi
 
     # Hostnames come from the rendered router rules, not from raw .env text.
-    hbad=''
-    # shellcheck disable=SC2016  # the backticks are literal characters in the Traefik rule
-    for h in $(printf '%s' "$cfg" | jq -r '[.services[].labels // {} | to_entries[] | select(.key | test("^traefik\\.http\\.routers\\.[^.]+\\.rule$")) | .value] | .[]' | grep -oE '`[^`]+`' | tr -d '`' | tr '[:upper:]' '[:lower:]' | sed 's/\.$//' | sort -u); do
-      v1_has host "$h" && hbad="$hbad $h"
-    done
-    if [[ -z "$hbad" ]]; then
+    hbad='' hparse=''
+    while IFS= read -r rule; do
+      if ! parse_rule_hosts "$rule"; then hparse="$hparse [$PARSE_ERR]"; continue; fi
+      for h in $PARSED_HOSTS; do
+        v1_has host "$h" && hbad="$hbad $h"
+      done
+    done < <(printf '%s' "$cfg" | jq -r '[.services[].labels // {} | to_entries[] | select(.key | test("^traefik\\.http\\.routers\\.[^.]+\\.rule$")) | .value] | .[]')
+    if [[ -n "$hparse" ]]; then
+      fail 3 hostname "a router rule cannot be parsed:$hparse"
+    elif [[ -z "$hbad" ]]; then
       ok 3 hostname "no router rule names a V1 hostname"
     elif [[ "$override" == "yes" && "$traefik" == "true" ]]; then
       ok 3 hostname "WARNING: V2_CUTOVER_HOSTNAME_OK=yes. A V1 hostname is claimed on purpose:$hbad"
@@ -203,17 +239,17 @@ else
   rm -f "$cfg_err"
 fi
 
-# Check 8: the code is exactly the commit that the owner named.
+# Check 8 (commit): the code is exactly the commit that the owner named.
 if ! head="$(git -C "$code_dir" rev-parse HEAD 2>/dev/null)"; then
-  fail 8 code "cannot read HEAD in the code directory"
+  fail 8 commit "cannot read HEAD in the code directory"
 elif [[ "$head" != "$sha" ]]; then
-  fail 8 code "HEAD is $head, expected $sha"
+  fail 8 commit "HEAD is $head, expected $sha"
 elif git -C "$code_dir" symbolic-ref -q HEAD >/dev/null 2>&1; then
-  fail 8 code "the checkout is not detached"
+  fail 8 commit "the checkout is not detached"
 elif [[ -n "$(git -C "$code_dir" status --porcelain 2>/dev/null)" ]]; then
-  fail 8 code "the working tree is not clean"
+  fail 8 commit "the working tree is not clean"
 else
-  ok 8 code "HEAD is $sha, detached and clean"
+  ok 8 commit "HEAD is $sha, detached and clean"
 fi
 
 if [[ "$failures" -gt 0 ]]; then

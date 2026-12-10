@@ -2,7 +2,9 @@ name: Deploy V2 (manual)
 
 # Manual only. No push, pull_request or schedule trigger. It never touches V1.
 # After launch the owner may add a push trigger. It would pass `github.sha` as `sha` and `mode=start`.
-# Not now.
+# Not now. When a push trigger is added, the job must wait for CI first: trigger it from `workflow_run`
+# on ci.yml (completed, with success) or add a bounded wait, because the CI check below fails while
+# CI is still running on the pushed commit.
 #
 # Guards come from this workflow, not from the commit that is deployed:
 # - it refuses to run unless it is dispatched from refs/heads/main;
@@ -51,9 +53,9 @@ jobs:
           REF: ${{ github.ref }}
         run: |
           set -euo pipefail
-          [[ "$REF" == "refs/heads/main" ]] || { echo "::error::Dispatch this workflow from main. It was dispatched from the ref: $REF"; exit 1; }
-          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::sha must be a full 40-character lowercase commit"; exit 1; }
-          [[ "$MODE" == "check" || "$MODE" == "start" ]] || { echo "::error::mode must be check or start"; exit 1; }
+          [[ "$REF" == "refs/heads/main" ]] || { echo "::error::Dispatch this workflow from main. It was dispatched from the ref: $REF"; exit 2; }
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::sha must be a full 40-character lowercase commit"; exit 2; }
+          [[ "$MODE" == "check" || "$MODE" == "start" ]] || { echo "::error::mode must be check or start"; exit 2; }
 
       - name: Checkout main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -107,14 +109,14 @@ jobs:
         run: |
           set -euo pipefail
           for v in V2_SSH_HOST V2_SSH_USER V2_SSH_PRIVATE_KEY V2_SSH_KNOWN_HOSTS; do
-            [[ -n "${!v}" ]] || { echo "::error::Secret $v is empty. Create it in the production-v2 environment."; exit 1; }
+            [[ -n "${!v}" ]] || { echo "::error::Secret $v is empty. Create it in the production-v2 environment."; exit 2; }
           done
-          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] && [[ "$MODE" == "check" || "$MODE" == "start" ]]
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] && [[ "$MODE" == "check" || "$MODE" == "start" ]] || { echo "::error::sha or mode is invalid"; exit 2; }
           umask 077
           mkdir -p ~/.ssh
           printf '%s\n' "$V2_SSH_PRIVATE_KEY" > ~/.ssh/v2_key
           printf '%s\n' "$V2_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          tar -czf bundle.tgz -C deploy/v2 remote.sh preflight.sh postcheck.sh v1-names.txt
+          bash deploy/v2/bundle.sh bundle.tgz
           # SHA and MODE are validated above. The remote scripts run from a temporary directory.
           # shellcheck disable=SC2016  # the remote shell expands $d
           remote='d=$(mktemp -d) && trap "rm -rf \"$d\"" EXIT && tar -xzf - -C "$d" && bash "$d/remote.sh" '"$SHA $MODE"

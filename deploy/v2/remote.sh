@@ -61,7 +61,7 @@ fi
 
 echo "== Preflight (checks 1 to 8)"
 clean bash "$here/preflight.sh" --sha "$sha" --code-dir "$code_dir" --live-dir "$LIVE" \
-  --project "$PROJECT" --env-file "$LIVE/.env" --names-file "$here/v1-names.txt"
+  --project "$PROJECT" --image-tag "$tag" --env-file "$LIVE/.env" --names-file "$here/v1-names.txt"
 
 compose() { clean V2_IMAGE_TAG="$tag" docker compose -f "$code_dir/docker-compose.v2.yaml" -p "$PROJECT" --env-file "$LIVE/.env" "$@"; }
 
