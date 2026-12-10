@@ -20,7 +20,13 @@ The app link in the site header is not a deployment of the contracts in these pa
 | [dca-contracts](https://github.com/BitChillRSK/dca-contracts) | Solidity contracts |
 | [docs](https://github.com/BitChillRSK/docs) | This documentation site |
 
-No manual audit of this protocol version is published. These pages do not link to a report for this version. The audit status is on the [audit page](/docs/security/audits).
+The audit status is on the [audit page](/docs/security/audits). The reports are in the contract repository:
+
+| Report | Covers |
+| --- | --- |
+| [Kann Audits, 2 December 2026](https://github.com/BitChillRSK/dca-contracts/blob/d518620f925674c9265e13ff266d27431e3cb522/audits/independent/2026-12-02-Kann-Audits.pdf) | The relaunch contracts |
+| [Ivan Fitro, 29 April 2025](https://github.com/BitChillRSK/dca-contracts/blob/d518620f925674c9265e13ff266d27431e3cb522/audits/v1/2025-04-29-Ivan-Fitro.pdf) | The V1 protocol |
+| [Ivan Fitro, 2 June 2025](https://github.com/BitChillRSK/dca-contracts/blob/d518620f925674c9265e13ff266d27431e3cb522/audits/v1/2025-06-02-Ivan-Fitro.pdf) | The V1 protocol |
 
 ## Rootstock
 

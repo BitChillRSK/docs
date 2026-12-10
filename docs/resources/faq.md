@@ -38,7 +38,7 @@ Yes. A reviewed configuration can enable them when Rootstock DEX liquidity is de
 
 ### Is this version audited?
 
-No manual audit of this version is published. The 2025 Ivan Fitro reports cover earlier contract versions. An audit is planned. The protocol is not deployed before that audit. See [Audit status](/docs/security/audits).
+Kann Audits reviewed this version by hand in November 2026 and found no Critical, High or Medium issues. The 2025 Ivan Fitro reports cover the V1 protocol, not this version. A further audit is planned. The protocol is not deployed before that audit. See [Audit status](/docs/security/audits).
 
 ### Where are the contracts?
 
@@ -60,7 +60,7 @@ A purchase needs an allowlisted swapper, enough principal for the gross amount, 
 
 The DcaManager owner sets a minimum for each stablecoin and can change it after launch. The app reads the current value on chain before it accepts a schedule. The deployment configuration starts DOC at 25 DOC. A minimum is in that token's decimals: USDT0 has 6 decimals, and DOC and USDRIF have 18. A change applies to new schedules and to purchase-amount edits, not to the stored amount of an existing schedule. There is no live minimum yet, because the contracts are not deployed.
 
-The purchase amount also cannot exceed the schedule principal.
+At creation, the purchase amount also cannot exceed the deposit. A later edit can set an amount above the schedule balance. The schedule then does not buy until its balance covers one purchase, for example after a deposit or a lower purchase amount.
 
 ### Can I hold more than one schedule?
 

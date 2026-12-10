@@ -7,7 +7,7 @@ slug: /
 
 BitChill is a dollar-cost averaging protocol on [Rootstock](https://rootstock.io/). You deposit a stablecoin on a schedule. An allowlisted swapper can buy rBTC for that schedule. rBTC is the native asset of Rootstock.
 
-The protocol contracts in these pages are not deployed. No manual audit of this version is published. An audit is planned. The protocol is not deployed before that audit.
+The protocol contracts in these pages are not deployed. Kann Audits reviewed this version by hand in November 2026. A further audit is planned. The protocol is not deployed before that audit.
 
 ## What a schedule does
 
@@ -66,7 +66,7 @@ All stablecoins share one manager, one registry, one schedule model, one fee for
 
 ## Security status
 
-The 2025 Ivan Fitro reports cover earlier contract versions. Those reports are not a manual audit of this version. No manual audit of this version is published.
+Kann Audits reviewed the relaunch contracts by hand in November 2026. The 2025 Ivan Fitro reports cover the V1 protocol, not this version.
 
 [Read the audit status](/docs/security/audits)
 

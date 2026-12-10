@@ -6,7 +6,7 @@ Documentation for the BitChill dollar-cost averaging protocol on Rootstock.
 
 ## About this draft
 
-These pages describe the new protocol. The protocol contracts are not deployed. No manual audit of this version is published. An audit is planned. The protocol is not deployed before that audit.
+These pages describe the new protocol. The protocol contracts are not deployed. Kann Audits reviewed this version by hand in November 2026. A further audit is planned. The protocol is not deployed before that audit.
 
 A schedule spends a gross stablecoin amount and buys rBTC. The purchase fee is taken in rBTC from the swap output. The user receives buyer-net rBTC. The idle route earns no lending yield.
 
