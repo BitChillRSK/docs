@@ -1,0 +1,17 @@
+# Fixture: the V1 compose file (tag v1-final), with its V1 names. The preflight must reject it.
+services:
+  docs-app:
+    container_name: docs-app
+    image: bitchill-docs:latest
+    restart: always
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.docs.rule=Host(`docs.bitchill.app`)"
+      - "traefik.http.services.docs.loadbalancer.server.port=8080"
+    networks:
+      bitchill-network:
+volumes:
+  docs-data:
+networks:
+  bitchill-network:
+    external: true

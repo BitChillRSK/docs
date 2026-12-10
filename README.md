@@ -62,3 +62,7 @@ docs/
 ## License
 
 MIT
+
+## V2 deployment (manual only)
+
+Nothing deploys on push. Dispatch the workflow `Deploy V2 (manual)` from `main` with a full commit SHA on `main` and the mode `check` (build in a temporary worktree) or `start`. It works in `/home/bitchill/v2/docs` with `docker-compose.v2.yaml` and the Compose project `docs-v2`, and uses the GitHub environment `production-v2`. The V2 `.env` keys are in `.env.v2.example`.

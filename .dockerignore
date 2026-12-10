@@ -1,0 +1,4 @@
+# The V2 .env must never enter an image.
+.env
+.env.*
+!.env.v2.example
