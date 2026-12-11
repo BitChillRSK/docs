@@ -94,6 +94,9 @@ EXTRA='X="a" API_URL=http://data-api:3000' write_env; expect_fail "text after a 
 EXTRA="X='a' COMPOSE_PROFILES: ops" write_env; expect_fail "text after a closing quote cannot hide a COMPOSE_* key" 3 "${good[@]}"
 EXTRA=$'\xc2\xa0COMPOSE_PROFILES=ops' write_env; expect_fail "a non-breaking space cannot hide a COMPOSE_* key" 3 "${good[@]}"
 EXTRA=$'\xef\xbb\xbfCOMPOSE_PROFILES=ops' write_env; expect_fail "a byte order mark cannot hide a COMPOSE_* key" 3 "${good[@]}"
+EXTRA='ZNOTE=a$b' write_env; expect_fail "a $ outside single quotes is refused" 3 "${good[@]}"
+EXTRA="ZNOTE='a\$b'" write_env; out="$(run "${good[@]}")" && [[ "$(tail -1 <<<"$out")" == "preflight: PASS" ]] && pass "a literal $ in single quotes is accepted" || { nok "a literal $ in single quotes must pass"; echo "$out"; }
+EXTRA=$'ZNOTE=a\t#c' write_env; expect_fail "a tab before a # is refused" 3 "${good[@]}"
 EXTRA='ZNOTE="a
 b"' write_env; expect_fail "a multi-line quoted value is refused" 3 "${good[@]}"
 TRAEFIK=true HOST=dca.bitchill.app write_env; expect_fail "V1 hostname with Traefik on" 3 "${good[@]}"

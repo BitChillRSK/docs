@@ -86,7 +86,8 @@ parse_rule_hosts() {
 # True (status 0) when the file has a line Compose and load_env could read differently:
 # a line that is not KEY=value or KEY: value (text after a closing quote, a byte order
 # mark, a non-breaking space, a bare KEY), a quoted value not closed on its line, or "\n"
-# or "\r" inside double quotes. The V2 .env must have none of these.
+# or "\r" inside double quotes, a $ outside single quotes, or a tab before a #. The V2 .env
+# must have none of these (write a literal $ inside single quotes).
 env_unparseable() {
   local line v dq sq
   dq='^"([^"\\]|\\[^nr])*"[[:space:]]*(#.*)?$'
@@ -98,8 +99,11 @@ env_unparseable() {
     if [[ "$line" =~ ^[[:space:]]*(export[[:space:]]+)?[A-Za-z_][A-Za-z0-9_.-]*[[:space:]]*[=:][[:space:]]*(.*)$ ]]; then
       v="${BASH_REMATCH[2]}"
       case "$v" in
-        \"*) [[ "$v" =~ $dq ]] || return 0 ;;
+        \"*) [[ "$v" =~ $dq ]] || return 0; [[ "$v" == *'$'* ]] && return 0 ;;
         \'*) [[ "$v" =~ $sq ]] || return 0 ;;
+        # A $ would be interpolated by Compose; a tab before # ends the value for load_env
+        # but not for Compose.
+        *'$'* | *$'\t'#*) return 0 ;;
       esac
     else
       return 0
