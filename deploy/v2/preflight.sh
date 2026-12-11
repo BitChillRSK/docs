@@ -83,6 +83,35 @@ parse_rule_hosts() {
   return 0
 }
 
+# True (status 0) when the file has a line Compose and load_env could read differently:
+# a line that is not KEY=value or KEY: value (text after a closing quote, a byte order
+# mark, a non-breaking space, a bare KEY), a quoted value not closed on its line, or "\n"
+# or "\r" inside double quotes, a $ outside single quotes, or a tab before a #. The V2 .env
+# must have none of these (write a literal $ inside single quotes).
+env_unparseable() {
+  local line v dq sq
+  dq='^"([^"\\]|\\[^nr])*"[[:space:]]*(#.*)?$'
+  sq="^'[^']*'[[:space:]]*(#.*)?\$"
+  [[ -f "$1" ]] || return 1
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line%$'\r'}"
+    [[ "$line" =~ ^[[:space:]]*(#.*)?$ ]] && continue
+    if [[ "$line" =~ ^[[:space:]]*(export[[:space:]]+)?[A-Za-z_][A-Za-z0-9_.-]*[[:space:]]*[=:][[:space:]]*(.*)$ ]]; then
+      v="${BASH_REMATCH[2]}"
+      case "$v" in
+        \"*) [[ "$v" =~ $dq ]] || return 0; [[ "$v" == *'$'* ]] && return 0 ;;
+        \'*) [[ "$v" =~ $sq ]] || return 0 ;;
+        # A $ would be interpolated by Compose; a tab before # ends the value for load_env
+        # but not for Compose.
+        *'$'* | *$'\t'#*) return 0 ;;
+      esac
+    else
+      return 0
+    fi
+  done < "$1"
+  return 1
+}
+
 # Read KEY=VALUE lines without executing them. Later lines win, as in Compose.
 ENV_KEYS=''
 load_env() {
@@ -90,7 +119,7 @@ load_env() {
   [[ -f "$1" ]] || return 1
   while IFS= read -r line || [[ -n "$line" ]]; do
     line="${line%$'\r'}"
-    if [[ "$line" =~ ^[[:space:]]*(export[[:space:]]+)?([A-Za-z_][A-Za-z0-9_]*)=(.*)$ ]]; then
+    if [[ "$line" =~ ^[[:space:]]*(export[[:space:]]+)?([A-Za-z_][A-Za-z0-9_]*)[[:space:]]*[=:](.*)$ ]]; then
       key="${BASH_REMATCH[2]}"
       val="${BASH_REMATCH[3]}"
       val="${val#"${val%%[![:space:]]*}"}"
@@ -126,10 +155,12 @@ else
   fail 3 project "the Compose project is empty, does not end in -v2, or is a V1 project"
 fi
 
-if load_env "$env_file"; then
-  ok 3 env-file "read"
-else
+if ! load_env "$env_file"; then
   fail 3 env-file "the V2 .env is missing"
+elif env_unparseable "$env_file"; then
+  fail 3 env-file "the V2 .env has a line that is not KEY=value (a byte order mark, text after a closing quote, a non-breaking space or a bare name) or a multi-line value"
+else
+  ok 3 env-file "read"
 fi
 
 # Check 3: COMPOSE_* keys in .env could swap the file, project or profiles after this check.
