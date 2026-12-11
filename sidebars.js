@@ -22,6 +22,7 @@ const sidebars = {
         'user-guide/withdraw-rbtc',
         'user-guide/earning-yield',
         'user-guide/fees',
+        'user-guide/purchase-limits',
       ],
     },
     {
