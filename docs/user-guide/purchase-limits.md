@@ -4,7 +4,7 @@ sidebar_position: 7
 
 # DEX purchase rules
 
-These rules apply to a USDRIF or USDT0 purchase. Both stablecoins buy rBTC through Uniswap V3. They share the same Bitcoin pool, so a large weekly batch moves the price for every schedule in that batch. A DOC purchase redeems at Money on Chain and does not use this page.
+These rules apply to a USDRIF or USDT0 purchase. Both stablecoins buy rBTC through Uniswap V3. They share the same Bitcoin pool, so a large weekly batch moves the price for every schedule in that batch. These rules do not apply to DOC. A DOC purchase redeems at Money on Chain and has no capacity limit.
 
 :::info[Initial launch]
 
@@ -14,7 +14,7 @@ The initial launch does not enable USDRIF or USDT0. See [Initial launch: DOC onl
 
 ## What the cost includes
 
-The cost of a purchase is the gap between the rBTC the exchange delivers and the pool price before the transaction. That pool price has no pool fee in it.
+The cost of a purchase is the gap between the rBTC the exchange delivers and the rBTC that the input buys at the pool price before the transaction. That pool price has no pool fee in it.
 
 The cost includes the pool fees on the full path. It includes the price move from the batch. It also includes the price move from earlier purchases in the same transaction.
 
@@ -26,14 +26,14 @@ This cost is the exchange cost. It is not the BitChill purchase fee. The [fee pa
 
 The same two limits apply to USDRIF and to USDT0.
 
-| Limit | Level | What it checks |
+| Limit | Planned level | What it checks |
 | --- | --- | --- |
 | Acceptance | 0.50% | Every projected purchase in the next four weekly runs stays at or below this cost |
-| Execution | 0.75% | The rBTC from the actual fill stays at or below this cost |
+| Execution | 0.75% | The cost of the actual fill stays at or below this level |
 
-The execution limit applies to the rBTC the fill delivers. It is not only a check on a quote. The purchase sets a minimum amount of rBTC from the pool price at the quote. The exchange enforces that minimum. If the fill would cost more than 0.75%, the transaction does not complete.
+The percentages on this page are the planned levels of this policy. They are not launch values. The owner sets the launch levels after at least 7 days of pool measurement, and before USDRIF and USDT0 open. This page will then state the launch levels.
 
-The owner can change these two levels after the pools are measured. A change aims at a better execution price. That can mean a smaller amount is accepted.
+The execution limit applies to the rBTC the fill delivers. It is not only a check on a quote. The purchase sets a minimum amount of rBTC from the pool price at the quote. The exchange enforces that minimum. If the fill would cost more than the execution level (planned 0.75%), the transaction does not complete.
 
 Two market prices sit outside both limits. [Prices the limit does not include](#prices-the-limit-does-not-include) explains them.
 
@@ -49,15 +49,22 @@ A schedule can be accepted only when all three points are true:
 - its balance covers one purchase
 - its period is 7, 14, or 28 days
 
-BitChill then checks the 0.50% limit on every USDRIF and USDT0 purchase in the next four weekly runs. One purchase can make a later purchase in the shared Bitcoin pool more expensive, so the check covers the whole batch.
+BitChill then checks the acceptance level (planned 0.50%) on every USDRIF and USDT0 purchase in the next four weekly runs. One purchase can make a later purchase in the shared Bitcoin pool more expensive, so the check covers the whole batch.
 
-If the schedule fits, it is accepted. If it does not fit, it waits. A new schedule joins at the back of the queue. There is no set waiting time.
+If the schedule fits, it is accepted. The app shows this as Admitted. If it does not fit, it waits. The app shows this as Waiting. A new schedule joins at the back of the queue. There is no set waiting time.
 
 BitChill checks waiting schedules in arrival order. It accepts each one that fits. A large schedule at the front does not block a smaller schedule behind it.
 
-Before the first purchase, BitChill places a 14-day or 28-day schedule on the earliest weekly run whose reserved weeks stay inside the 0.50% limit. A 7-day schedule is due on every weekly run. The app shows the date of the first purchase. That first purchase is sent only on the UTC day of its run. If it is not bought that day, BitChill places the schedule again.
+Before the first purchase, BitChill places a 14-day or 28-day schedule on the earliest weekly run whose reserved weeks stay inside the acceptance level. A 7-day schedule is due on every weekly run. The app shows the date of the first purchase as "Planned first purchase". That first purchase is sent only on the UTC day of its run. If it is not bought that day, BitChill places the schedule again. If no run fits, the schedule waits and keeps its queue place.
 
-Your place in line is set when the schedule is created.
+Your place in line is set by the event that opened the current request. That event is one of these:
+
+- the create
+- an increase that is accepted
+- the change that brings an Inactive schedule back: a resume, a deposit, a top-up, or a decrease that funds a purchase
+- the change that brings a "Period not allowed" schedule back to 7, 14, or 28 days
+
+These rules also apply:
 
 - An increase that still fits keeps the schedule accepted. From that increase, the schedule counts as a new request. Newer requests are left out first when the batch is too expensive.
 - An increase of a waiting schedule takes a new queue place from that increase.
@@ -70,21 +77,37 @@ Your place in line is set when the schedule is created.
 
 If a create or an edit would wait, the app tells you before you sign. It shows your queue place. It tells you that there is no set waiting time, and that you can withdraw the funds. It sends the transaction only after you confirm. It does not block the action.
 
-If the pool measurement is out of date, BitChill accepts no new schedule. A schedule that is already accepted stays accepted. Its purchases still use the 0.75% check.
+While the pool measurement is out of date, every new request waits. That includes a new schedule, an increase, a period change that adds a week, and a return from Inactive. An Admitted schedule that does not change keeps its purchases. Those purchases still use the execution check.
+
+## What the app shows
+
+The app uses these labels for the status of a DEX schedule:
+
+- **Admitted**: the schedule fits the acceptance level, and BitChill buys it on its reserved runs.
+- **Waiting**: the schedule does not fit yet. It keeps its queue place until it fits.
+- **Inactive**: the schedule was paused or could not fund a purchase at its reserved week, so BitChill released its capacity.
+- **Period not allowed**: the period is not 7, 14, or 28 days. BitChill does not buy the schedule.
+- **Confirming admission**: BitChill is still checking the result of your last action.
+
+The app also shows "Queue position" for a waiting schedule, and "Planned first purchase" for the date of the first purchase.
 
 ## When pool liquidity falls
 
-If the quoted cost of a batch is above 0.75%, BitChill leaves out the newest requests first. It does this across USDRIF and USDT0 together, because they share the Bitcoin pool. It stops when every purchase in the batch is at or below 0.75%. It does not split the batch.
+When the quoted cost of a group is above the execution level (planned 0.75%), BitChill leaves out the newest requests that can lower that cost. Those requests are in the failing group. They are also in the groups that run before it and share its pool.
+
+USDRIF purchases run before USDT0 purchases. Thus a USDRIF cost that is too high never leaves out a USDT0 purchase. A USDT0 cost that is too high can leave out a newer USDRIF purchase as well as a newer USDT0 purchase.
+
+BitChill stops when the remaining purchases fit. It does not split the batch.
 
 If liquidity falls after the quote, and the fill would miss the minimum amount of rBTC, the transaction does not complete. The stablecoins for that purchase stay in the schedule. You take that risk on a purchase that was sent.
 
 ## A purchase that is left out
 
-A 14-day or 28-day purchase that is left out is made up in the next week that has room, before the next reserved week. BitChill buys it only when that week stays at or below 0.50% for every purchase in the batch. The later purchase is the missed one. It does not buy two periods at once, and it does not move the later reserved weeks. If no week has room before the next reserved week, that purchase is lost. The next reserved week is a normal purchase.
+A 14-day or 28-day purchase that is left out is made up in the next week that has room, before the next reserved week. BitChill buys it only when that week stays at or below the acceptance level (planned 0.50%) for every purchase in the batch. The make-up purchase replaces the missed purchase. It does not buy two periods at once, and it does not move the later reserved weeks. If no week has room before the next reserved week, that purchase is lost. The next reserved week is a normal purchase.
 
 A 7-day purchase that is left out is lost. Every week is already reserved, and the contract allows one purchase in each period. There is no later week in which to make that purchase up.
 
-If the first purchase is left out, BitChill places the schedule again. The new first-purchase date must fit the 0.50% limit.
+If the first purchase is left out, BitChill places the schedule again. The new first-purchase date must fit the acceptance level. If no run fits, the schedule waits and keeps its queue place.
 
 ## Periods BitChill will buy
 
@@ -96,7 +119,7 @@ BitChill buys a DEX schedule only when the period is 7, 14, or 28 days. After th
 | 14 days | One run every two weeks |
 | 28 days | One run every four weeks |
 
-A schedule with any other period is never in a batch. It uses no capacity. This includes a period that you set by a direct call to the contract. When you change that schedule to 7, 14, or 28 days, BitChill checks the limit again.
+A schedule with any other period is never in a batch. It uses no capacity. This includes a period that you set by a direct call to the contract. When you change that schedule to 7, 14, or 28 days, BitChill checks the limit again. The change counts as a new request, and your queue place is set by that change. The app does not warn about this new place. It warns only when the action would wait.
 
 ## A change on the contract
 
@@ -106,19 +129,21 @@ The same rules apply in the app, in a block explorer, and in any other call to t
 
 A pause does not free the reserved capacity at once. A withdrawal that leaves the balance below one purchase does not free it at once either. The schedule keeps that capacity until its next reserved week. You can resume the schedule, or deposit again, before that week and keep the place.
 
-At that week, if the schedule is still paused or still cannot fund the purchase, the schedule becomes inactive. The capacity is released then, and BitChill checks the queue.
+At that week, if the schedule is still paused or still cannot fund the purchase, the schedule becomes Inactive. The capacity is released then, and BitChill checks the queue.
+
+After the schedule becomes Inactive, a resume or a deposit counts as a new request. Your queue place is set by that resume or deposit, not by the earlier request. The app does not warn about this new place. It warns only when the action would wait.
 
 A waiting schedule that is paused, or that cannot fund the next purchase, keeps its queue place. BitChill skips it until it is ready.
 
 ## Prices the limit does not include
 
-The 0.50% limit and the 0.75% limit do not include two market prices.
+The acceptance level (planned 0.50%) and the execution level (planned 0.75%) do not include two market prices.
 
 The Bitcoin pool can price rBTC above the Money on Chain reference. A very small swap can already return less rBTC than that reference. Part of the gap is the pool fee. Part is a premium in the pool price.
 
 USDRIF can trade below one USDT0. That discount is a market price of its own.
 
-A larger batch does not create these two gaps. They can change. You can receive less rBTC than a reference-only estimate because of them. That result is not a breach of the 0.50% limit or the 0.75% limit. Those limits cover the pool fees on the path and the price move from the batch.
+A larger batch does not create these two gaps. They can change. You can receive less rBTC than a reference-only estimate because of them. That result is not a breach of the acceptance level or the execution level. Those limits cover the pool fees on the path and the price move from the batch.
 
 ## Funds stay withdrawable
 

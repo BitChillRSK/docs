@@ -70,12 +70,7 @@ These rules apply when a reviewed configuration enables a DEX token. The initial
 - It accepts only one configured swap path for each DEX token: USDRIF → USDT0 (0.05% pool) → WRBTC (0.30% pool), and USDT0 → WRBTC (0.30% pool). Before a quote, it reads the handler's active path on chain. A different path omits that handler's group.
 - It quotes the DEX groups of one transaction together, in transaction order, because a later group trades after the earlier groups on a shared pool.
 - Execution quality: it omits a group whose quote is too far below the reference that the handler's own oracle gives.
-- Price impact: it omits a group whose quote is too far below the pool price before the transaction.
-- These two limits are required settings for a DEX token. They have no default. The swapper does not start when a DEX token is configured and either limit is missing. Their values are open operator decisions.
-
-### Size limits
-
-Row and batch size limits are optional. With no limit set, no row cap and no batch cap applies. With a limit set, the swapper defers a row or a batch above it. The swapper never splits a handler group into several transactions.
+- Capacity limits: the swapper also applies the DEX cost limits and leaves out the newest requests when a batch is too expensive. It never splits a handler group into several transactions. See [DEX purchase rules](/docs/user-guide/purchase-limits).
 
 ### Failure handling
 
