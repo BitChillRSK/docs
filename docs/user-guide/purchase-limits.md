@@ -62,7 +62,7 @@ Your place in line is set by the event that opened the current request. That eve
 - the create
 - an increase that is accepted
 - the change that brings an Inactive schedule back: a resume, a deposit, a top-up, or a decrease that funds a purchase
-- the change that brings a "Period not allowed" schedule back to 7, 14, or 28 days
+- the change that brings a "Period not allowed" schedule back to 7, 14, or 28 days, when the schedule is not paused and can fund a purchase
 
 These rules also apply:
 
@@ -119,7 +119,7 @@ BitChill buys a DEX schedule only when the period is 7, 14, or 28 days. After th
 | 14 days | One run every two weeks |
 | 28 days | One run every four weeks |
 
-A schedule with any other period is never in a batch. It uses no capacity. This includes a period that you set by a direct call to the contract. When you change that schedule to 7, 14, or 28 days, BitChill checks the limit again. The change counts as a new request, and your queue place is set by that change. The app does not warn about this new place. It warns only when the action would wait.
+A schedule with any other period is never in a batch. It uses no capacity. This includes a period that you set by a direct call to the contract. You can change that schedule to 7, 14, or 28 days. If the schedule is not paused and can fund a purchase, BitChill then checks the limit again. The change counts as a new request, and your queue place is set by that change. If the schedule is paused or cannot fund a purchase, it becomes Inactive instead, and a later resume, deposit, top-up, or decrease that funds a purchase sets your place. The app does not warn about a new place. It warns about the period change only when the result is Waiting or Inactive.
 
 ## A change on the contract
 

@@ -98,7 +98,7 @@ The lowest output that a DEX handler requires from a swap. It is a configured pe
 
 ### Execution-quality rules
 
-The BitChill swapper's checks on a DEX quote: a tolerance against the handler's oracle reference and a price-impact limit against the pool price before the transaction. They apply only to a DEX token.
+The BitChill swapper's checks on a DEX quote: a tolerance against the handler's oracle reference, and a limit on the total cost against the pool price before the transaction. They apply only to a DEX token. The [DEX purchase rules](/docs/user-guide/purchase-limits) state the DEX cost limits.
 
 ### Swapper
 

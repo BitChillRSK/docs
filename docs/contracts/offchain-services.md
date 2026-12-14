@@ -47,7 +47,7 @@ The BitChill swapper is an allowlisted account that submits purchase batches. Th
 
 - It reads due schedules from the data API and checks them against the chain before a send.
 - For each configured stablecoin, it buys on every catalog route where the registry has a handler. A zero handler is skipped. A failed read omits that group and is reported. A later handler assignment needs configuration only.
-- At the initial launch, it is configured for DOC only. A DOC-only configuration needs no DEX path, no quoter, no WRBTC address, no execution-quality tolerance, and no price-impact limit.
+- At the initial launch, it is configured for DOC only. A DOC-only configuration needs no DEX path, no quoter, no WRBTC address, and no execution-quality tolerance.
 - It buys each schedule at most once in one run.
 - A lending-share withdrawal sets the schedule balances of a user to zero, and the data API can lag the chain. Before it prices a group, the swapper reads the schedule balances on chain and drops each row that can no longer pay its purchase amount. After it prices the group, it reads the priced rows again. If a row was dropped or its amount changed, it sizes and quotes the remaining rows again. It does the same when a DEX quote is close to its age limit. It repeats this at most three times. The quoted pair then matches the rows that it sends. If every row is dropped, it sends nothing for that group. A withdrawal after the last read is caught by the simulation.
 - It never buys on route index 2. A configuration that names a Sovryn target is rejected at start.
