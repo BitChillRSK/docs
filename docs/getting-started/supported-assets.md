@@ -92,7 +92,7 @@ USDRIF and USDT0 use the same manager, registry, schedule rules, fee formula, an
 A DEX purchase must pass these checks:
 
 - In the handler: the router gets the larger of the swapper's minimum scaled to the actual input and the oracle floor as `amountOutMinimum`, so the router enforces the floor. The handler then checks that the measured WRBTC reaches the scaled minimum.
-- In the BitChill swapper: the quote must stay within the execution-quality tolerance against the handler's oracle reference, and within the price-impact limit against the pool price before the transaction.
+- In the BitChill swapper: the quote must stay within the execution-quality tolerance against the handler's oracle reference. The swapper also applies the DEX cost limits. See [DEX purchase rules](/docs/user-guide/purchase-limits).
 
 These rules protect the price that the buyer gets, and they need pool depth. Rootstock DEX liquidity on these paths is not yet deep enough for the execution-quality rules. The initial launch therefore does not enable the DEX tokens.
 
@@ -101,7 +101,7 @@ When liquidity is deep enough, a reviewed configuration can enable a DEX token. 
 1. The owner deploys the DEX handlers from the reviewed source and sets the token minimum on the manager.
 2. The owner assigns each handler in the registry with `assignHandler(token, routeIndex, handler)`.
 3. The operators add the new pairs to the configuration of the swapper, the monitoring service, the data API, and the app. Each service already knows the token and the route. See [Offchain services](/docs/contracts/offchain-services).
-4. The swapper then requires its DEX settings for that token: the swap path, the quoter, the WRBTC address, the execution-quality tolerance, and the price-impact limit. A DOC-only configuration does not need them.
+4. The swapper then requires its DEX settings for that token: the swap path, the quoter, the WRBTC address, and the execution-quality tolerance. The DEX cost limits are in [DEX purchase rules](/docs/user-guide/purchase-limits). A DOC-only configuration does not need these settings.
 
 ## Not at launch
 
