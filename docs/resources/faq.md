@@ -48,7 +48,7 @@ On Rootstock mainnet. The [address page](/docs/contracts/addresses) lists the ei
 
 ### I used BitChill V1. What about my funds?
 
-V1 and V2 are separate. Funds in V1 stay in V1. They do not move to V2 by themselves. You can withdraw your V1 funds at [v1.bitchill.app](https://v1.bitchill.app).
+V1 and V2 are separate. Funds in V1 stay in V1. They do not move to V2 by themselves. Use [v1.bitchill.app](https://v1.bitchill.app) to manage and withdraw your V1 funds. Withdrawals from the Sovryn route depend on Sovryn and are not available while Sovryn is paused.
 
 ## Schedules
 

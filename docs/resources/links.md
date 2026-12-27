@@ -10,7 +10,7 @@ sidebar_position: 3
 | --- | --- |
 | Website | [bitchill.app](https://bitchill.app) |
 | App (V2) | [dca.bitchill.app](https://dca.bitchill.app) |
-| V1 app, to withdraw funds from V1 | [v1.bitchill.app](https://v1.bitchill.app) |
+| V1 app, to manage V1 funds | [v1.bitchill.app](https://v1.bitchill.app) |
 | Documentation | [docs.bitchill.app](https://docs.bitchill.app) |
 | Twitter | [@BitChillApp](https://x.com/BitChillApp) |
 | GitHub | [BitChillRSK](https://github.com/BitChillRSK) |
