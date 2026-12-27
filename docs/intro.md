@@ -13,7 +13,7 @@ These pages describe BitChill V2. Its contracts were deployed on Rootstock mainn
 
 - You choose one stablecoin and one route.
 - You set a purchase amount and a cadence. The cadence is a whole number of UTC days.
-- You spend the gross stablecoin amount on each purchase. The purchase fee is taken in rBTC from the swap output. You receive the buyer-net rBTC.
+- Each purchase debits the gross purchase amount from your schedule. On a lending route, the stablecoin actually spent can differ. The purchase fee is taken in rBTC from the swap output. You receive the buyer-net rBTC.
 - A lending route can lend the stablecoin that is still waiting. The idle route earns no lending yield.
 - You withdraw, delete, and claim rBTC with your own transaction. Website data never blocks that exit.
 
@@ -32,7 +32,7 @@ flowchart TB
     Manager -->|resolve token and route| Admin
     Manager -->|move stablecoin and rBTC| Handler
     Handler -->|hold or lend stablecoin| Venue
-    Handler -->|spend the gross stablecoin| Purchase
+    Handler -->|send retrieved stablecoin| Purchase
     Purchase -->|rBTC output| Handler
 ```
 
@@ -42,7 +42,7 @@ flowchart TB
 4. The handler stores your buyer-net rBTC until you claim it. That balance is per user, per stablecoin, and per route. It is not stored on each schedule.
 5. You can withdraw principal, delete the schedule, or claim rBTC. A delete closes the schedule and requests the remaining principal. It does not claim interest or rBTC. See [Withdraw and delete](/docs/user-guide/manage-schedules#withdraw-and-delete).
 
-A purchase has no guaranteed minute. A missed cadence slot is skipped. There is no catch-up. A purchase also needs the swapper, enough balance, and a schedule that is not purchase-paused. A deposit pause does not by itself stop a purchase. The purchase also needs liquidity, a passing price check, and a successful transaction.
+A purchase has no guaranteed minute. A missed cadence slot is skipped. There is no catch-up. A purchase also needs the swapper, enough balance, and a schedule that is not purchase-paused. A deposit pause does not by itself stop a purchase. The purchase also needs liquidity, a non-zero rBTC output that meets the minimum when one is set, and a successful transaction.
 
 ## Initial launch: DOC only
 

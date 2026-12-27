@@ -28,7 +28,7 @@ The UTC midnight of the newest consumed cadence slot. It is zero before the firs
 
 ### Gross purchase amount
 
-The stablecoin amount the schedule spends on one purchase. The fee is not subtracted from this amount before the purchase.
+The stablecoin amount the schedule is debited for one purchase. On a lending route, the stablecoin actually spent can differ. The fee is not subtracted from this amount before the purchase.
 
 ### Buyer-net rBTC
 

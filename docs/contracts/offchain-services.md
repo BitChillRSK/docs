@@ -67,10 +67,10 @@ The BitChill swapper is an allowlisted account that submits purchase batches. Th
 
 These rules apply when a reviewed configuration enables a DEX token. The initial launch does not enable USDRIF or USDT0.
 
-- It accepts only one configured swap path for each DEX token: USDRIF → USDT0 (0.05% pool) → WRBTC (0.30% pool), and USDT0 → WRBTC (0.30% pool). Before a quote, it reads the handler's active path on chain. A different path omits that handler's group.
+- It starts with the deployed paths: USDRIF → USDT0 (0.05% pool) → WRBTC (0.30% pool), and USDT0 → WRBTC (0.30% pool). When configured, it can switch a handler among the paths that the owner allows. Before a quote, it reads the handler's active path on chain.
 - It quotes the DEX groups of one transaction together, in transaction order, because a later group trades after the earlier groups on a shared pool.
 - Execution quality: it omits a group whose quote is too far below the reference that the handler's own oracle gives.
-- Capacity limits: the swapper also applies the DEX cost limits and leaves out the newest requests when a batch is too expensive. It never splits a handler group into several transactions. See [DEX purchase rules](/docs/user-guide/purchase-limits).
+- Capacity limits: the swapper also applies the DEX cost limits and leaves out the newest requests when a batch is too expensive. It does not split a batch to meet these limits. Gas limits can still need separate transactions. See [DEX purchase rules](/docs/user-guide/purchase-limits).
 
 ### Failure handling
 
@@ -115,7 +115,7 @@ The data API stores the facts that the monitoring service posts. It does not rea
 - It accepts a schedule only against the token minimum (`getTokenMinPurchaseAmount`) and the minimum period (`getMinPurchasePeriod`) that it reads on chain. The manifest minimum is display data only.
 - For a LayerBank route, it shows an indicative supply APY from the LayerBank pool's current variable rate. The figure assumes that rate for one year with per-second compounding. It excludes incentive rewards. It is not guaranteed and it is not a BitChill rate. When the read fails, the app shows that the APY is not available.
 - For interest actions, it reads `getAccruedInterest` on chain.
-- It shows the gross stablecoin cost and the buyer-net rBTC. It does not show a per-purchase fee row.
+- It shows the gross purchase amount and the buyer-net rBTC. It does not show a per-purchase fee row.
 - Existing schedules and exits stay visible for every pair that the manifest lists. A schedule that a lending-share withdrawal set to zero stays visible and can be funded again.
 - The lending-share withdrawal flow is behind a build flag that is off by default. With the flag off, the app shows no offer and no button. It still shows the shares that stay booked for the user on a token and route, because anyone can call the function outside the app. A failed read shows as unavailable, not as zero. BitChill turns it on only if stablecoin withdrawals from a lending route become impossible, for example after an unexpected lending protocol upgrade. It then offers the call after a recognized lending-venue failure on a LayerBank pair. It simulates the call first. It explains that the user receives receipt tokens and redeems them at LayerBank on its conditions. It also explains that there is no guarantee of immediate stablecoin.
 

@@ -6,7 +6,7 @@ sidebar_position: 2
 
 BitChill is built for Rootstock. The V2 contracts are [deployed on Rootstock mainnet](/docs/contracts/addresses).
 
-These pages separate two things. The protocol implements three stablecoins and three route kinds. Six pairs are deployed: DOC, USDRIF, and USDT0, each idle and on LayerBank. At launch the app takes new schedules and deposits only in DOC. A table that names a pair says which of the two it describes.
+These pages separate what V2 deploys from what the app opens. V2 deploys six pairs: three stablecoins (DOC, USDRIF, and USDT0), each on idle and LayerBank. At launch the app takes new schedules and deposits only in DOC. A table that names a pair says which of the two it describes.
 
 ## Initial launch: DOC only
 

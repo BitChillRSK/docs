@@ -39,9 +39,9 @@ The execution limit applies to the rBTC the fill delivers. It is not only a chec
 
 Two market prices sit outside both limits. [Prices the limit does not include](#prices-the-limit-does-not-include) explains them.
 
-## One batch is not split
+## A cost limit does not split a batch
 
-BitChill does not split one weekly batch into several transactions to stay inside a limit. If the batch does not fit, BitChill leaves schedules out. It does not divide the batch.
+If a weekly batch does not fit a DEX cost limit, BitChill leaves schedules out. It does not split the batch for that purpose. Gas limits can still need separate transactions.
 
 ## Accepted schedules and the queue
 
@@ -99,7 +99,7 @@ When the quoted cost of a group is above the execution level (planned 0.75%), Bi
 
 USDRIF purchases run before USDT0 purchases. Thus a USDRIF cost that is too high never leaves out a USDT0 purchase. A USDT0 cost that is too high can leave out a newer USDRIF purchase as well as a newer USDT0 purchase.
 
-BitChill stops when the remaining purchases fit. It does not split the batch.
+BitChill stops when the remaining purchases fit. It does not split the batch to meet this limit.
 
 If liquidity falls after the quote, and the fill would miss the minimum amount of rBTC, the transaction does not complete. The stablecoins for that purchase stay in the schedule. You take that risk on a purchase that was sent.
 

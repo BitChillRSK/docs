@@ -60,7 +60,7 @@ The deployment configuration uses a minimum of 7 days. The owner can change the 
 
 ### What else does a purchase need?
 
-A purchase needs an allowlisted swapper, enough principal for the gross amount, no schedule pause, liquidity, a passing price check, and a successful transaction. A deposit pause does not by itself stop a purchase.
+A purchase needs an allowlisted swapper, enough principal for the gross amount, no schedule pause, liquidity, a non-zero rBTC output, and a successful transaction. For DOC, the minimum sent by the swapper is the price check, when it is supplied. BitChill's swapper policy is to send a positive one. A deposit pause does not by itself stop a purchase.
 
 ### What is the minimum purchase?
 
@@ -129,9 +129,9 @@ A lending route depends on LayerBank. If a withdrawal of stablecoin from that ro
 
 ### How is the fee charged?
 
-Your schedule is debited the gross stablecoin amount. The handler sends the stablecoin to the venue. The fee is taken in rBTC from the swap output. You receive the buyer-net rBTC. The fee is not taken from the stablecoin before the purchase.
+Your schedule is debited the gross stablecoin amount. The handler sends the retrieved stablecoin to the venue. On a lending route, this can be less than the debit. The fee is taken in rBTC from the swap output. You receive the buyer-net rBTC. The fee is not taken from the stablecoin before the purchase.
 
-The owner configures the fee. These pages do not state a live percentage. The screen shows the gross cost and the buyer-net rBTC. The screen does not show an exact fee row.
+The owner configures the fee. These pages do not state a live percentage. The screen shows the gross purchase amount and the buyer-net rBTC. The screen does not show an exact fee row.
 
 ### What yield do I earn?
 

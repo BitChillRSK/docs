@@ -19,7 +19,7 @@ For a LayerBank route, the app shows an indicative supply APY. It comes from the
 
 Sovryn and Tropykus are not routes in this protocol.
 
-A purchase spends the schedule's gross purchase amount. It does not spend a separate interest balance by itself. Interest on a lending route stays in the lending position until you withdraw it or credit it to a schedule.
+A purchase debits the gross purchase amount from the schedule. It does not spend a separate interest balance by itself. Interest on a lending route stays in the lending position until you withdraw it or credit it to a schedule.
 
 ## What you can do with interest
 

@@ -23,7 +23,7 @@ flowchart TB
     Manager -->|handler lookup| Admin
     Manager -->|stablecoin and rBTC| Handler
     Handler -->|hold or lend| Venue
-    Handler -->|gross stablecoin purchase| Purchase
+    Handler -->|send retrieved stablecoin| Purchase
 ```
 
 ## DcaManager

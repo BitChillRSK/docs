@@ -128,7 +128,7 @@ A configuration setter that writes the value it already holds reverts with an `â
 
 ### Event order
 
-The order of logs inside one transaction matters when an indexer keeps the last balance event of a schedule.
+The order of logs inside one transaction matters when an indexer follows the state of a schedule.
 
 | Call | Order of logs |
 | --- | --- |
@@ -139,7 +139,7 @@ The order of logs inside one transaction matters when an indexer keeps the last 
 | A purchase | The manager emits `DcaManager__TokenBalanceUpdated` for each row. Then the handler buys and emits its purchase events. |
 | `withdrawLendingShares` | The manager emits `DcaManager__TokenBalanceUpdated(token, scheduleId, 0)` for each funded schedule on the route. It emits none for a schedule that is already at zero. Then the handler emits `LendingHandler__UserSharesUpdated(user, previous, finalBook)`, then `LendingHandler__SharesWithdrawn(user, receiptToken, shares)`. |
 
-The purchase calls share the reentrancy guard of the user calls. A callback during a user call cannot run a purchase. The last `DcaManager__TokenBalanceUpdated` of a schedule in a transaction is its stored balance.
+The purchase calls share the reentrancy guard of the user calls. A callback during a user call cannot run a purchase. Apply schedule events in log order. A balance update records principal at that point. A later delete event retires the schedule.
 
 ### Lending-share withdrawal
 

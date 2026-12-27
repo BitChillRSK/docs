@@ -4,7 +4,7 @@ sidebar_position: 6
 
 # Fees
 
-The purchase fee is taken in rBTC from the swap output. Your schedule is debited the gross stablecoin amount. The handler sends the stablecoin to the purchase venue. A [lending shortfall](#how-rbtc-is-split) can lower what it spends. You receive the buyer-net rBTC.
+The purchase fee is taken in rBTC from the swap output. Your schedule is debited the gross stablecoin amount. The handler sends the retrieved stablecoin to the purchase venue. A [lending shortfall](#how-rbtc-is-split) can lower what it spends. You receive the buyer-net rBTC.
 
 The fee is not taken from the stablecoin before the purchase.
 
@@ -12,7 +12,7 @@ The owner sets the fee parameters on each handler. These pages do not publish a 
 
 ## What the screen shows
 
-The screen shows the gross stablecoin cost and the buyer-net rBTC. The screen does not show an exact fee row.
+The screen shows the gross purchase amount and the buyer-net rBTC. The screen does not show an exact fee row.
 
 ## How the weight works
 
@@ -51,7 +51,7 @@ rate(x) = minRate + (maxRate − minRate) × L × (2x − L) / x²
 - At `x = 4L`, the rate is `minRate + 0.4375 × (maxRate − minRate)`.
 - At `x = 10L`, the rate is `minRate + 0.19 × (maxRate − minRate)`.
 - As `x` grows, the rate approaches `minRate`.
-- The absolute fee weight never falls when `x` grows. The contract rounds the absolute fee once, so a larger purchase cannot get a smaller fee.
+- With the same fee settings, a larger funded amount cannot have a smaller fee weight. The contract rounds the absolute fee once. The rBTC fee also depends on the measured batch output.
 
 The bound is in the token's base units. A handler for a 6-decimal stablecoin needs a bound in 6-decimal units. The owner sets each handler's values. These pages do not publish them.
 
