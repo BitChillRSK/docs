@@ -4,9 +4,9 @@ sidebar_position: 1
 
 # Architecture
 
-BitChill uses one manager, one registry, and one handler for each stablecoin and route. The contracts are not deployed.
+BitChill uses one manager, one registry, and one handler for each stablecoin and route. The V2 contracts are [deployed on Rootstock mainnet](/docs/contracts/addresses).
 
-This page describes every production contract in the protocol source. The initial launch assigns two of the handlers: DOC idle and DOC LayerBank. See [Initial launch](/docs/getting-started/supported-assets#initial-launch-doc-only).
+This page describes every production contract in the protocol source. All six handlers are deployed and assigned. The app uses two of them at launch: DOC idle and DOC LayerBank. See [Initial launch](/docs/getting-started/supported-assets#initial-launch-doc-only).
 
 ```mermaid
 flowchart TB
@@ -69,14 +69,14 @@ Each handler contract combines one holding base with one purchase venue:
 
 The protocol source has these production handler contracts:
 
-| Contract | Stablecoin | Route | Holding base | Purchase venue | Initial launch |
+| Contract | Stablecoin | Route | Holding base | Purchase venue | In the app at launch |
 | --- | --- | --- | --- | --- | --- |
-| `IdleDocHandlerMoc` | DOC | 0 | Idle | Money on Chain | Assigned |
-| `LayerBankDocHandlerMoc` | DOC | 1 | LayerBank lending | Money on Chain | Assigned |
-| `IdleHandlerDex` | USDRIF, USDT0 (one deployment each) | 0 | Idle | Uniswap V3 | Not assigned |
-| `LayerBankHandlerDex` | USDRIF, USDT0 (one deployment each) | 1 | LayerBank lending | Uniswap V3 | Not assigned |
+| `IdleDocHandlerMoc` | DOC | 0 | Idle | Money on Chain | Used |
+| `LayerBankDocHandlerMoc` | DOC | 1 | LayerBank lending | Money on Chain | Used |
+| `IdleHandlerDex` | USDRIF, USDT0 (one deployment each) | 0 | Idle | Uniswap V3 | Coming soon |
+| `LayerBankHandlerDex` | USDRIF, USDT0 (one deployment each) | 1 | LayerBank lending | Uniswap V3 | Coming soon |
 
-The DEX handlers are implemented and tested. The initial launch does not assign them. See [Enabling USDRIF and USDT0](/docs/getting-started/supported-assets#enabling-usdrif-and-usdt0). Sovryn and Tropykus are not handler routes in this protocol. The source keeps a test-only Sovryn adapter in `src/sovryn-legacy` and a test-only Tropykus adapter in `src/tropykus-legacy`. Both are outside the deployment and the audit scope. Only local and fork test lanes build them, and no production deployment uses them. The deploy scripts reject Sovryn on a live network and register no route 2. An idle handler does not lend. See [Not at launch](/docs/getting-started/supported-assets#not-at-launch).
+The DEX handlers are deployed. The app does not open them at launch. See [Enabling USDRIF and USDT0](/docs/getting-started/supported-assets#enabling-usdrif-and-usdt0). Sovryn and Tropykus are not handler routes in this protocol. The source keeps a test-only Sovryn adapter in `src/sovryn-legacy` and a test-only Tropykus adapter in `src/tropykus-legacy`. Both are outside the deployment and the audit scope. Only local and fork test lanes build them, and no production deployment uses them. The deploy scripts reject Sovryn on a live network and register no route 2. An idle handler does not lend. See [Not at launch](/docs/getting-started/supported-assets#not-at-launch).
 
 ### Shared building blocks
 
@@ -116,6 +116,6 @@ A lending route can fail to pay stablecoin, for example after an unexpected upgr
 ## Read next
 
 - [Core calls](/docs/contracts/core-contracts)
-- [Address status](/docs/contracts/addresses)
+- [Contract addresses](/docs/contracts/addresses)
 - [Integration notes](/docs/contracts/integration)
 - [Offchain services](/docs/contracts/offchain-services)

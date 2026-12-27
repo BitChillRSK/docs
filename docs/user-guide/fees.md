@@ -8,7 +8,7 @@ The purchase fee is taken in rBTC from the swap output. You spend the gross stab
 
 The fee is not taken from the stablecoin before the purchase.
 
-The owner sets the fee parameters on each handler. No live percentage is published. The contracts are not deployed, so there is no live rate to read.
+The owner sets the fee parameters on each handler. These pages do not publish a percentage. `getFeeSettings()` on a [handler](/docs/contracts/addresses) returns the current settings.
 
 ## What the screen shows
 
@@ -66,9 +66,9 @@ For a batch, each purchase keeps its own weight. The handler measures the gross 
 
 On a lending route, a row whose user shares cannot cover the full amount spends the share value that is left. That smaller value is then the row's `xᵢ` for its fee weight and its split, so no other buyer funds the shortfall. A row with no share value reverts the batch.
 
-The collector's share and each buyer's share are floored. Small dust can remain uncredited. The buyer-net amount is the buyer's floored share. The same split applies to every venue: Money on Chain at the initial launch, and Uniswap V3 when a DEX handler is enabled.
+The collector's share and each buyer's share are floored. Small dust can remain uncredited. The buyer-net amount is the buyer's floored share. The same split applies to every venue: Money on Chain at the initial launch, and Uniswap V3 on a DEX handler.
 
-The collector later withdraws that rBTC through the accumulated-rBTC path. There is no deployed fee-collector address in these pages.
+The collector later withdraws that rBTC through the accumulated-rBTC path. The [address page](/docs/contracts/addresses#roles) lists the fee collector.
 
 ## What else you pay
 
@@ -78,6 +78,6 @@ A deposit, a principal withdrawal, a delete, a schedule edit, an rBTC claim, and
 
 ## Read next
 
-- [Address status](/docs/contracts/addresses)
+- [Contract addresses](/docs/contracts/addresses)
 - [Security model](/docs/security/security-model)
 - [FAQ](/docs/resources/faq)

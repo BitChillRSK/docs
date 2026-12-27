@@ -4,9 +4,7 @@ sidebar_position: 1
 
 # Prepare a Rootstock wallet
 
-These pages describe the new protocol. Its contracts are not deployed. You cannot open a schedule on these contracts yet. You can still add Rootstock to a wallet so the account is ready.
-
-The site navigation can link to the BitChill app. That link is not a deployment of the contracts in these pages.
+These pages describe BitChill V2. To use it, add Rootstock to a wallet and open the app at [dca.bitchill.app](https://dca.bitchill.app).
 
 ## Wallets
 
@@ -29,7 +27,7 @@ A Rootstock wallet can be any wallet that supports chain ID 30. Common choices a
 3. Enter the values in the table.
 4. Save the network.
 
-## What the account needs later
+## What the account needs
 
 | Asset | Use |
 | --- | --- |
@@ -38,7 +36,7 @@ A Rootstock wallet can be any wallet that supports chain ID 30. Common choices a
 
 rBTC is the native asset. Hold a balance for gas. A bridge or an exchange does not promise a cost-free 1:1 conversion.
 
-The protocol also implements USDRIF and USDT0. The initial launch does not enable them. See [Initial launch](/docs/getting-started/supported-assets#initial-launch-doc-only).
+The protocol also implements USDRIF and USDT0. The app does not open them at launch. See [Initial launch](/docs/getting-started/supported-assets#initial-launch-doc-only).
 
 ## If the wallet fails
 

@@ -8,7 +8,7 @@ These rules apply to a USDRIF or USDT0 purchase. Both stablecoins buy rBTC throu
 
 :::info[Initial launch]
 
-The initial launch does not enable USDRIF or USDT0. See [Initial launch: DOC only](/docs/getting-started/supported-assets#initial-launch-doc-only).
+The app does not open USDRIF or USDT0 at launch. Their handlers are deployed, and the app shows the two stablecoins as "Coming soon". See [Initial launch: DOC only](/docs/getting-started/supported-assets#initial-launch-doc-only).
 
 :::
 

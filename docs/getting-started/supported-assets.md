@@ -4,7 +4,7 @@ sidebar_position: 2
 
 # Supported tokens and routes
 
-BitChill is built for Rootstock. The protocol contracts in these pages are not deployed.
+BitChill is built for Rootstock. The V2 contracts are [deployed on Rootstock mainnet](/docs/contracts/addresses).
 
 These pages separate two things. The protocol implements three stablecoins and three route kinds. The initial launch enables a subset of them. A table that names a pair says which of the two it describes.
 
@@ -12,7 +12,7 @@ These pages separate two things. The protocol implements three stablecoins and t
 
 :::info[Initial launch]
 
-The initial launch supports DOC only, on the idle route (index 0) and the LayerBank route (index 1). The USDRIF and USDT0 DEX handlers are implemented and tested. The initial launch does not enable them. A reviewed configuration can enable them when Rootstock DEX liquidity is deep enough for the execution-quality rules.
+The initial launch supports DOC only, on the idle route (index 0) and the LayerBank route (index 1). The USDRIF and USDT0 DEX handlers are deployed. The app does not open them at launch: it shows them as "Coming soon", and it does not accept new strategies or deposits in them. A reviewed configuration can enable them when Rootstock DEX liquidity is deep enough for the execution-quality rules.
 
 :::
 
@@ -42,25 +42,23 @@ rBTC is the native asset of Rootstock. A description of backing is not an exchan
 | Stablecoin | Decimals | Purchase venue | Handlers in the protocol | Initial launch |
 | --- | --- | --- | --- | --- |
 | DOC | 18 | Money on Chain | Idle, LayerBank | Enabled on idle and LayerBank |
-| USDRIF | 18 | Uniswap V3 | Idle, LayerBank | Implemented. Not enabled. |
-| USDT0 | 6 | Uniswap V3 | Idle, LayerBank | Implemented. Not enabled. |
+| USDRIF | 18 | Uniswap V3 | Idle, LayerBank | Coming soon |
+| USDT0 | 6 | Uniswap V3 | Idle, LayerBank | Coming soon |
 
-This page publishes one stablecoin address. USDT0 at `0x779Ded0c9e1022225f8E0630b35a9b54bE713736` is the existing Rootstock token. It is not a BitChill deployment.
-
-DOC and USDRIF are the other two stablecoins in the table. This page does not publish a DOC address or a USDRIF address.
+The [address page](/docs/contracts/addresses#rootstock-tokens) lists the token addresses.
 
 ## Route pairs
 
-Each pair is one stablecoin and one route. One handler contract serves one pair. The protocol source has a handler for each pair below. The last column says whether the initial launch assigns it. None of these handler contracts is deployed.
+Each pair is one stablecoin and one route. One handler contract serves one pair. The protocol source has a handler for each pair below. All six handlers are deployed and assigned. The last column says whether the app uses the pair at launch.
 
 | Stablecoin | Route | Lending yield while the stablecoin waits | Purchase venue | Initial launch |
 | --- | --- | --- | --- | --- |
-| DOC | Idle | None | Money on Chain | Assigned |
-| DOC | LayerBank | Lending is possible | Money on Chain | Assigned |
-| USDRIF | Idle | None | Uniswap V3 | Not assigned |
-| USDRIF | LayerBank | Lending is possible | Uniswap V3 | Not assigned |
-| USDT0 | Idle | None | Uniswap V3 | Not assigned |
-| USDT0 | LayerBank | Lending is possible | Uniswap V3 | Not assigned |
+| DOC | Idle | None | Money on Chain | Used |
+| DOC | LayerBank | Lending is possible | Money on Chain | Used |
+| USDRIF | Idle | None | Uniswap V3 | Coming soon |
+| USDRIF | LayerBank | Lending is possible | Uniswap V3 | Coming soon |
+| USDT0 | Idle | None | Uniswap V3 | Coming soon |
+| USDT0 | LayerBank | Lending is possible | Uniswap V3 | Coming soon |
 
 Sovryn and Tropykus are not routes in this protocol. The idle route earns no lending yield.
 
@@ -68,8 +66,8 @@ The route index in the contracts is a number:
 
 | Index | Route | Initial launch |
 | --- | --- | --- |
-| 0 | Idle | Registered. DOC handler assigned. |
-| 1 | LayerBank, a lending route | Registered as lending. DOC handler assigned. |
+| 0 | Idle | Registered. Handlers assigned. |
+| 1 | LayerBank, a lending route | Registered as lending. Handlers assigned. |
 | 2 | Unused | Not registered and not assigned. The protocol does not reuse it for another venue. See [Not at launch](#not-at-launch). |
 
 ## Purchase paths
@@ -81,7 +79,7 @@ A DOC purchase redeems DOC at Money on Chain for native rBTC. A USDRIF or USDT0 
 | USDRIF | USDRIF → USDT0 (0.05% pool) → WRBTC (0.30% pool) |
 | USDT0 | USDT0 → WRBTC (0.30% pool) |
 
-These paths apply when a DEX token is enabled. The initial launch does not use them.
+The deployed DEX handlers start with these paths. BitChill does not buy USDRIF or USDT0 at launch.
 
 A USDRIF purchase uses USDT0 as the intermediate token. It does not use the legacy USDT token. The pool fee is part of the swap. It is not the BitChill purchase fee. A claim pays native rBTC, because the DEX handler unwraps WRBTC before the payment. The [DEX handler settings](/docs/contracts/core-contracts#dex-handler-settings) explain the path allowlist and the oracle floor.
 
@@ -94,20 +92,18 @@ A DEX purchase must pass these checks:
 - In the handler: the router gets the larger of the swapper's minimum scaled to the actual input and the oracle floor as `amountOutMinimum`, so the router enforces the floor. The handler then checks that the measured WRBTC reaches the scaled minimum.
 - In the BitChill swapper: the quote must stay within the execution-quality tolerance against the handler's oracle reference. The swapper also applies the DEX cost limits. See [DEX purchase rules](/docs/user-guide/purchase-limits).
 
-These rules protect the price that the buyer gets, and they need pool depth. Rootstock DEX liquidity on these paths is not yet deep enough for the execution-quality rules. The initial launch therefore does not enable the DEX tokens.
+These rules protect the price that the buyer gets, and they need pool depth. Rootstock DEX liquidity on these paths is not yet deep enough for the execution-quality rules. The app therefore does not open the DEX tokens at launch.
 
-When liquidity is deep enough, a reviewed configuration can enable a DEX token. No contract code change is needed:
+When liquidity is deep enough, a reviewed configuration can enable a DEX token. No contract code change is needed. The deployment already assigned the six handlers and set a purchase minimum for each stablecoin. These steps remain:
 
-1. The owner deploys the DEX handlers from the reviewed source and sets the token minimum on the manager.
-2. The owner assigns each handler in the registry with `assignHandler(token, routeIndex, handler)`.
-3. The operators add the new pairs to the configuration of the swapper, the monitoring service, the data API, and the app. Each service already knows the token and the route. See [Offchain services](/docs/contracts/offchain-services).
-4. The swapper then requires its DEX settings for that token: the swap path, the quoter, the WRBTC address, and the execution-quality tolerance. The DEX cost limits are in [DEX purchase rules](/docs/user-guide/purchase-limits). A DOC-only configuration does not need these settings.
+1. The operators configure the swapper, the monitoring service, the data API, and the app for the pairs. Each service already knows the token and the route. See [Offchain services](/docs/contracts/offchain-services).
+2. The swapper then requires its DEX settings for that token: the swap path, the quoter, the WRBTC address, and the execution-quality tolerance. The DEX cost limits are in [DEX purchase rules](/docs/user-guide/purchase-limits). A DOC-only configuration does not need these settings.
 
 ## Not at launch
 
 ### USDRIF and USDT0
 
-The DEX handlers for USDRIF and USDT0 are implemented and tested. The initial launch does not assign them. A create on a pair with no handler reverts, so no schedule can exist on that pair. A claim list or an interest list skips that pair. See [Enabling USDRIF and USDT0](#enabling-usdrif-and-usdt0).
+The DEX handlers for USDRIF and USDT0 are deployed. The app does not accept new strategies or deposits in these stablecoins at launch, and the BitChill swapper does not buy them. See [Enabling USDRIF and USDT0](#enabling-usdrif-and-usdt0).
 
 ### Sovryn and Tropykus
 
@@ -117,11 +113,11 @@ Route index 2 stays unused. A create with route index 2 finds no handler and rev
 
 ### Earlier BitChill deployment (historical)
 
-An earlier BitChill deployment used Sovryn and Tropykus routes. Positions in that deployment stay in its own contracts and keep their own labels. These pages do not describe that deployment. This protocol does not use its contracts.
+An earlier BitChill deployment, V1, used Sovryn and Tropykus routes. Positions in that deployment stay in its own contracts and keep their own labels. These pages do not describe that deployment. This protocol does not use its contracts. See [BitChill V1](/docs/resources/faq#bitchill-v1).
 
 ## Receipt tokens named for Rootstock
 
-These addresses are existing Rootstock tokens. They are not BitChill contracts. They are the LayerBank receipt tokens of the USDRIF and USDT0 LayerBank handlers, which the initial launch does not enable. A lending-share withdrawal would transfer this kind of token to the caller. See [Withdraw lending shares](/docs/contracts/core-contracts#withdraw-lending-shares).
+These addresses are existing Rootstock tokens. They are not BitChill contracts. They are the LayerBank receipt tokens of the USDRIF and USDT0 LayerBank handlers. A lending-share withdrawal would transfer this kind of token to the caller. See [Withdraw lending shares](/docs/contracts/core-contracts#withdraw-lending-shares).
 
 | Token | Address |
 | --- | --- |
@@ -146,4 +142,4 @@ DOC is the Money on Chain dollar token. You can mint it or swap for it on Rootst
 ## Read next
 
 - [Create a schedule](/docs/user-guide/create-schedule)
-- [Contract address status](/docs/contracts/addresses)
+- [Contract addresses](/docs/contracts/addresses)

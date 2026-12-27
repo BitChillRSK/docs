@@ -6,7 +6,7 @@ sidebar_position: 1
 
 Dollar-cost averaging buys a fixed amount on a repeated cadence. You do not choose a single entry price. BitChill records that cadence in a schedule on Rootstock.
 
-The contracts that run this schedule are not deployed.
+The V2 contracts that run this schedule are [deployed on Rootstock mainnet](/docs/contracts/addresses).
 
 ## What you set
 
@@ -33,7 +33,7 @@ A due day is not a completed purchase. The swapper must submit the transaction. 
 
 1. The swapper names the stablecoin, the route, and the schedule id.
 2. The schedule spends the gross purchase amount in stablecoin.
-3. The purchase venue receives that stablecoin. DOC purchases redeem through Money on Chain. In the protocol, USDRIF and USDT0 purchases swap through Uniswap V3. The initial launch does not enable those two stablecoins.
+3. The purchase venue receives that stablecoin. DOC purchases redeem through Money on Chain. In the protocol, USDRIF and USDT0 purchases swap through Uniswap V3. The app does not open those two stablecoins at launch.
 4. The purchase fee is a share of the measured rBTC output. The fee is not taken from the stablecoin before the purchase.
 5. The handler credits you with the buyer-net rBTC.
 

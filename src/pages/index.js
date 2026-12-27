@@ -55,11 +55,11 @@ function HomepageFeatures() {
           />
           <Feature
             title="Idle or lending"
-            description="The initial launch supports DOC on the idle route and on LayerBank. The idle route earns no lending yield. The USDRIF and USDT0 DEX handlers are implemented and not enabled at launch."
+            description="The initial launch supports DOC on the idle route and on LayerBank. The idle route earns no lending yield. USDRIF and USDT0 are coming soon."
           />
           <Feature
             title="Your exit"
-            description="You withdraw, delete, and claim rBTC from your account. The protocol contracts are not deployed. Kann Audits reviewed this version by hand in November 2026."
+            description="You withdraw, delete, and claim rBTC from your account. Kann Audits and Zealynx Security reviewed this version by hand in 2026."
           />
         </div>
       </div>

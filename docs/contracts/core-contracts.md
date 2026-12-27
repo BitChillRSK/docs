@@ -4,7 +4,7 @@ sidebar_position: 2
 
 # Core calls
 
-These signatures describe the undeployed protocol. Do not send them to an old deployment. No manager address is published on the address page.
+These signatures describe BitChill V2. Take the manager address from the [address page](/docs/contracts/addresses). Do not send these calls to a V1 contract.
 
 ## DcaManager user calls
 
@@ -151,7 +151,7 @@ Each venue adds its own check:
 | Venue | Check in the handler |
 | --- | --- |
 | Money on Chain (DOC, initial launch) | The handler passes no minimum to Money on Chain and has no oracle floor. The scaled caller minimum is the only output check. |
-| Uniswap V3 (USDRIF, USDT0, DEX handlers not enabled at the initial launch) | The handler gives the router the larger of the scaled caller minimum and the oracle floor as `amountOutMinimum`. The router enforces this value and reverts the swap when the output is lower. The handler does not compare the measured WRBTC with the oracle floor. The measured WRBTC must still reach the scaled caller minimum (`PurchaseRbtc__BelowSwapperMinimum`). |
+| Uniswap V3 (USDRIF, USDT0, not open in the app at launch) | The handler gives the router the larger of the scaled caller minimum and the oracle floor as `amountOutMinimum`. The router enforces this value and reverts the swap when the output is lower. The handler does not compare the measured WRBTC with the oracle floor. The measured WRBTC must still reach the scaled caller minimum (`PurchaseRbtc__BelowSwapperMinimum`). |
 
 ## Money on Chain handler
 
@@ -159,7 +159,7 @@ A DOC handler calls `redeemFreeDoc(amount)` on the Money on Chain proxy from its
 
 ## DEX handler settings
 
-The DEX handlers are implemented and tested. The initial launch does not enable them. This section is the protocol reference for a later reviewed configuration.
+The DEX handlers are deployed. The app does not open them at launch. This section is the protocol reference for them.
 
 ```solidity
 // Owner only
@@ -249,7 +249,7 @@ function areDepositsPaused(address token, uint256 routeIndex) external view retu
 function isSwapper(address account) external view returns (bool);
 ```
 
-A route class is set once. A handler assignment is add-only. One handler address backs one pair. The [architecture page](/docs/contracts/architecture#operationsadmin) lists the checks of `assignHandler`. The initial launch registers route 1 as a lending route and assigns two handlers: DOC idle and DOC LayerBank. It does not register route 2. A later reviewed configuration can assign the USDRIF and USDT0 DEX handlers on the same registry. A deposit pause blocks new deposits for that pair. It does not block a purchase, an edit, a withdrawal, a delete, or an rBTC claim.
+A route class is set once. A handler assignment is add-only. One handler address backs one pair. The [architecture page](/docs/contracts/architecture#operationsadmin) lists the checks of `assignHandler`. The V2 deployment registered route 1 as a lending route and assigned the six handlers. It did not register route 2. A deposit pause blocks new deposits for that pair. It does not block a purchase, an edit, a withdrawal, a delete, or an rBTC claim.
 
 ## Fee settings on a handler
 
@@ -264,7 +264,7 @@ function setFeeRateParams(uint256 minFeeRate, uint256 maxFeeRate, uint256 feePur
 function getFeeSettings() external view returns (FeeSettings memory);
 ```
 
-Rates are basis points. The maximum rate cannot be above 500. The weight is applied to the rBTC output. The purchase still spends the gross stablecoin amount. No live rate is published. The [fees page](/docs/user-guide/fees#fee-formula) gives the formula and the rBTC split.
+Rates are basis points. The maximum rate cannot be above 500. The weight is applied to the rBTC output. The purchase still spends the gross stablecoin amount. These pages do not publish a live rate. The [fees page](/docs/user-guide/fees#fee-formula) gives the formula and the rBTC split.
 
 ## Validation that callers hit
 
@@ -278,4 +278,4 @@ Rates are basis points. The maximum rate cannot be above 500. The weight is appl
 
 ## Source
 
-The public contract repository is [dca-contracts](https://github.com/BitChillRSK/dca-contracts). These pages do not point at a deployed instance.
+The public contract repository is [dca-contracts](https://github.com/BitChillRSK/dca-contracts). The [address page](/docs/contracts/addresses) lists the deployed contracts and the release.

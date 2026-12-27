@@ -4,9 +4,9 @@ sidebar_position: 4
 
 # Integration notes
 
-The protocol contracts are not deployed. Do not point an integration at an older manager, registry, handler, swapper, or fee collector.
+BitChill V2 is deployed on Rootstock mainnet. Take the addresses from the [address page](/docs/contracts/addresses). Do not point an integration at a V1 manager, registry, handler, swapper, or fee collector.
 
-Build the call against the signatures below. Supply the manager address only after a deployment publishes it.
+Build the call against the signatures below.
 
 ## Read a schedule
 
@@ -52,11 +52,13 @@ function createDcaSchedule(
 ) external;
 ```
 
-`purchasePeriod` is a whole number of UTC days, in seconds. `purchaseAmount` is the gross stablecoin amount. At creation it cannot exceed the deposit. A later `setPurchaseAmount` can set an amount above the schedule balance. A schedule whose balance is below its purchase amount does not buy until a deposit, an interest top-up, or a lower purchase amount lets the balance cover one purchase. Approve the handler for that token and route, for the full deposit. The handler pulls the deposit. The handler address comes from the deployment record after deployment. The protocol is not deployed, so this page does not publish a handler address.
+`purchasePeriod` is a whole number of UTC days, in seconds. `purchaseAmount` is the gross stablecoin amount. At creation it cannot exceed the deposit. A later `setPurchaseAmount` can set an amount above the schedule balance. A schedule whose balance is below its purchase amount does not buy until a deposit, an interest top-up, or a lower purchase amount lets the balance cover one purchase. Approve the handler for that token and route, for the full deposit. The handler pulls the deposit. The handler addresses are on the [address page](/docs/contracts/addresses).
 
-Route indexes are 0 for idle and 1 for LayerBank. The initial launch has two active pairs: DOC on index 0 and DOC on index 1. The protocol also implements USDRIF and USDT0 on both indexes. The initial launch does not assign those handlers. A create on a pair with no handler reverts, so no schedule can exist on it. Index 2 is unused on this protocol. It is not registered, and the protocol never reuses it for another venue. A DOC create with index 2 reverts with `DcaManager__TokenNotAccepted`. `withdrawAllAccumulatedRbtc` and `withdrawAllAccumulatedInterest` skip a pair with no handler, including a pair with index 2. Use a pair from the [route table](/docs/getting-started/supported-assets#route-pairs). Sovryn and Tropykus are not routes of this protocol.
+Route indexes are 0 for idle and 1 for LayerBank. The registry has six pairs: DOC, USDRIF, and USDT0, each on both indexes. A create on a pair with no handler reverts. Index 2 is unused on this protocol. It is not registered, and the protocol never reuses it for another venue. A DOC create with index 2 reverts with `DcaManager__TokenNotAccepted`. `withdrawAllAccumulatedRbtc` and `withdrawAllAccumulatedInterest` skip a pair with no handler, including a pair with index 2. Use a pair from the [route table](/docs/getting-started/supported-assets#route-pairs). Sovryn and Tropykus are not routes of this protocol.
 
-Take the active pairs from the deployment, not from a fixed list. Read the handler with `getHandler(token, routeIndex)` on the registry. A zero address means that pair has no handler. A later reviewed configuration can assign a catalog pair on the same registry, for example a USDRIF or USDT0 DEX handler. An integration that reads the registry needs no code change for it. Do not map index 2 to any venue.
+At launch, the app and the BitChill swapper use only the two DOC pairs. The contracts do not enforce this limit: a direct call can create a USDRIF or USDT0 schedule. The BitChill swapper does not buy it at launch. The funds stay withdrawable. An integration must not offer these two stablecoins as working DCA schedules at launch.
+
+Take the active pairs from the deployment, not from a fixed list. Read the handler with `getHandler(token, routeIndex)` on the registry. A zero address means that pair has no handler. An assigned handler does not show that BitChill buys that pair. A later reviewed configuration can assign a new pair on the same registry. An integration that reads the registry needs no code change for it. Do not map index 2 to any venue.
 
 ## Claim rBTC
 
@@ -68,7 +70,7 @@ This is the only rBTC claim call on the manager. The manager has no single-pair 
 
 - One pair: pass one-element arrays, for example `([DOC], [1])` for DOC on LayerBank.
 - Several pairs: pass one entry for each pair, for example `([DOC, DOC], [0, 1])` for both pairs of the initial launch.
-- Protocol example with a DEX token: `([DOC, USDT0], [0, 1])`. USDT0 is not enabled at the initial launch. While USDT0 on index 1 has no handler, the call skips that pair. It still pays the DOC pair when that pair has a balance.
+- Protocol example with a DEX token: `([DOC, USDT0], [0, 1])`. When the account has no rBTC on the USDT0 pair, the call skips that pair. It still pays the DOC pair when that pair has a balance.
 - The arrays must have the same length and must not be empty. Otherwise the call reverts with `DcaManager__ArraysLengthMismatch` or `DcaManager__EmptyWithdrawalArrays`.
 - A pair with no handler or with a zero balance is skipped.
 - The caller must accept native rBTC with empty calldata. If one payment fails, the whole call reverts and every accumulated balance stays in place.
@@ -110,7 +112,7 @@ From a handler:
 - `TokenHandler__TokenDeposited` and `TokenHandler__TokenWithdrawn`
 - `PurchaseRbtc__RbtcBought`, `PurchaseRbtc__SuccessfulRbtcBatchPurchase`, and `PurchaseFees__FeeCredited`
 - `PurchaseRbtc__rBtcWithdrawn`
-- On a DEX handler (USDRIF or USDT0, not enabled at the initial launch): `PurchaseUniswap__NewPathSet`, `PurchaseUniswap__PurchasePathAllowedSet`, `PurchaseUniswap__AmountOutMinimumPercentSet`, and `PurchaseUniswap__OracleSet`.
+- On a DEX handler (USDRIF or USDT0, not open in the app at launch): `PurchaseUniswap__NewPathSet`, `PurchaseUniswap__PurchasePathAllowedSet`, `PurchaseUniswap__AmountOutMinimumPercentSet`, and `PurchaseUniswap__OracleSet`.
 - On a LayerBank handler: `LendingHandler__UserSharesUpdated`, `LendingHandler__SharesRedeemed`, `LendingHandler__SharesRedeemedBatch`, `LendingHandler__InterestWithdrawn`, and `LendingHandler__SharesWithdrawn`. A purchase emits one `LendingHandler__SharesRedeemedBatch` for the batch and no `LendingHandler__SharesRedeemed`. A user withdrawal or an interest withdrawal emits `LendingHandler__SharesRedeemed`.
 
 ### Configuration events

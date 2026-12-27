@@ -56,7 +56,7 @@ The token that a lending protocol gives for a deposit. For LayerBank it is the a
 
 ### Initial launch
 
-The first deployment configuration. It supports DOC only, on idle (index 0) and LayerBank (index 1). The USDRIF and USDT0 DEX handlers are implemented and tested, and the initial launch does not enable them.
+The first deployment configuration. It supports DOC only, on idle (index 0) and LayerBank (index 1). The USDRIF and USDT0 DEX handlers are deployed, and the app does not open them at launch.
 
 ### Active pair
 
@@ -90,7 +90,7 @@ The contract that holds stablecoin and rBTC for one stablecoin and one route.
 
 ### DEX handler
 
-A handler that buys through Uniswap V3. The protocol has DEX handlers for USDRIF and USDT0. The initial launch does not enable them.
+A handler that buys through Uniswap V3. The protocol has DEX handlers for USDRIF and USDT0. They are deployed. The app does not open them at launch.
 
 ### Oracle floor
 
@@ -116,11 +116,11 @@ A Money on Chain stablecoin with 18 decimals. The stablecoin of the initial laun
 
 ### USDRIF
 
-A RIF stablecoin with 18 decimals. The protocol has idle and LayerBank DEX handlers for it. The initial launch does not enable them.
+A RIF stablecoin with 18 decimals. The protocol has idle and LayerBank DEX handlers for it. The app does not open them at launch.
 
 ### USDT0
 
-The Rootstock token at `0x779Ded0c9e1022225f8E0630b35a9b54bE713736`. It has 6 decimals. The protocol has idle and LayerBank DEX handlers for it. The initial launch does not enable them. The address is the Rootstock token, not a BitChill deployment.
+The Rootstock token at `0x779Ded0c9e1022225f8E0630b35a9b54bE713736`. It has 6 decimals. The protocol has idle and LayerBank DEX handlers for it. The app does not open them at launch. The address is the Rootstock token, not a BitChill deployment.
 
 ### Idle route
 
@@ -130,7 +130,7 @@ The handler holds the stablecoin. The balance earns no lending yield.
 
 ### LayerBank
 
-The lending venue of route index 1. The initial launch uses it for DOC. The protocol also has LayerBank handlers for USDRIF and USDT0, which the initial launch does not enable.
+The lending venue of route index 1. The initial launch uses it for DOC. The protocol also has LayerBank handlers for USDRIF and USDT0, which the app does not open at launch.
 
 ### Sovryn
 
@@ -146,7 +146,7 @@ The Uniswap V3 swap venue of the DEX handlers, for a USDRIF or USDT0 purchase. T
 
 ### Rootstock
 
-The chain for this protocol. Chain ID 30 is mainnet. The protocol contracts are not deployed.
+The chain for this protocol. Chain ID 30 is mainnet. The V2 contracts are on mainnet.
 
 ### Tropykus
 

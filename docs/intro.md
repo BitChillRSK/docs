@@ -7,7 +7,7 @@ slug: /
 
 BitChill is a dollar-cost averaging protocol on [Rootstock](https://rootstock.io/). You deposit a stablecoin on a schedule. An allowlisted swapper can buy rBTC for that schedule. rBTC is the native asset of Rootstock.
 
-The protocol contracts in these pages are not deployed. Kann Audits reviewed this version by hand in November 2026. A further audit is planned. The protocol is not deployed before that audit.
+These pages describe BitChill V2. Its contracts were deployed on Rootstock mainnet on 26 December 2026. See the [contract addresses](/docs/contracts/addresses). Users of the earlier version can read [BitChill V1](/docs/resources/faq#bitchill-v1).
 
 ## What a schedule does
 
@@ -48,7 +48,7 @@ A purchase has no guaranteed minute. A missed cadence slot is skipped. There is 
 
 :::info[Initial launch]
 
-The initial launch supports DOC only, on the idle route (index 0) and the LayerBank route (index 1). The USDRIF and USDT0 DEX handlers are implemented and tested. The initial launch does not enable them. A reviewed configuration can enable them when Rootstock DEX liquidity is deep enough for the execution-quality rules.
+The initial launch supports DOC only, on the idle route (index 0) and the LayerBank route (index 1). The USDRIF and USDT0 DEX handlers are deployed. The app does not open them at launch: it shows them as "Coming soon". A reviewed configuration can enable them when Rootstock DEX liquidity is deep enough for the execution-quality rules.
 
 :::
 
@@ -59,14 +59,14 @@ Each handler serves one stablecoin on one route. The protocol source has these h
 | Stablecoin | Decimals | Purchase venue | Routes in the protocol | Initial launch |
 | --- | --- | --- | --- | --- |
 | DOC | 18 | Money on Chain redemption | Idle (index 0), LayerBank (index 1) | Idle and LayerBank |
-| USDRIF | 18 | Uniswap V3 swap through USDT0 | Idle (index 0), LayerBank (index 1) | Not enabled |
-| USDT0 | 6 | Uniswap V3 swap | Idle (index 0), LayerBank (index 1) | Not enabled |
+| USDRIF | 18 | Uniswap V3 swap through USDT0 | Idle (index 0), LayerBank (index 1) | Coming soon |
+| USDT0 | 6 | Uniswap V3 swap | Idle (index 0), LayerBank (index 1) | Coming soon |
 
 All stablecoins share one manager, one registry, one schedule model, one fee formula, and one claim call. Only the purchase venue and the holding route differ by handler. Sovryn and Tropykus are not routes in this protocol. Route index 2 stays unused. The [supported tokens page](/docs/getting-started/supported-assets#initial-launch-doc-only) explains the launch boundary, route index 2, and the earlier BitChill deployment.
 
 ## Security status
 
-Kann Audits reviewed the relaunch contracts by hand in November 2026. The 2025 Ivan Fitro reports cover the V1 protocol, not this version.
+Kann Audits (November 2026) and Zealynx Security (December 2026) reviewed the V2 contracts by hand. A review is not a guarantee. The 2025 Ivan Fitro reports cover the V1 protocol, not this version.
 
 [Read the audit status](/docs/security/audits)
 

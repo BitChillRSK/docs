@@ -4,7 +4,7 @@ sidebar_position: 5
 
 # Offchain services
 
-The contracts hold the funds and enforce the rules. Four offchain services work around them: the BitChill swapper, the monitoring service, the data API, and the app. These services are operated software, not contracts. Their addresses and settings come from deployment configuration. The protocol is not deployed, so these pages publish no service address and no operator value.
+The contracts hold the funds and enforce the rules. Four offchain services work around them: the BitChill swapper, the monitoring service, the data API, and the app. These services are operated software, not contracts. Their addresses and settings come from deployment configuration. These pages publish no service address and no operator value.
 
 No service is needed for a user exit. A user can withdraw, delete, and claim with a direct contract call. A missing or stale offchain copy never blocks that call.
 
@@ -37,7 +37,7 @@ Each service knows the catalog: DOC, USDRIF, and USDT0, each on idle (index 0) a
 | Data API | The deployment manifest |
 | App | The deployment manifest, checked on chain before a create or a deposit |
 
-Any non-empty subset of the catalog pairs is valid. The initial launch configures two pairs: DOC idle and DOC LayerBank. A catalog pair that a later reviewed configuration assigns on the same contracts needs configuration only, not code. A venue outside the catalog needs code for its name and its lending rule.
+Any non-empty subset of the catalog pairs is valid. The V2 registry has all six pairs. At launch, the swapper buys only DOC idle and DOC LayerBank, and the app accepts new strategies and deposits only on those two. Opening another catalog pair needs configuration only, not code. A venue outside the catalog needs code for its name and its lending rule.
 
 ## Swapper
 
@@ -100,7 +100,7 @@ The monitoring service turns contract logs into facts for the data API.
 
 The data API stores the facts that the monitoring service posts. It does not read the chain. The contracts stay the source of truth.
 
-- It serves one deployment from a deployment manifest. The manifest gives the deployment id, the chain id, the manager, the registry, and each active stablecoin and route with its handler. The initial launch manifest lists DOC idle and DOC LayerBank.
+- It serves one deployment from a deployment manifest. The manifest gives the deployment id, the chain id, the manager, the registry, and each active stablecoin and route with its handler.
 - A seed step registers the manifest rows. A later pair is appended to the same deployment. The values that identify a registered deployment stay fixed: the addresses, the token decimals, the handler of each route, and the route name and lending flag. A change to one of them, or a removed pair, is refused. The token minimum follows the configured manifest.
 - Each fact must come from the right contract: a schedule fact from the manager, a deposit-pause fact from the registry, and a purchase, fee, yield, or cash fact from a handler in the manifest.
 - Read routes are under `/api/v2/deployments/:deploymentId/`. They cover the deployment and pair metadata with the deposit-pause flag, schedules and due schedules, purchases, purchase batches, fee credits, interest and cash flows, lending-share withdrawals, and reporting totals.
@@ -110,7 +110,7 @@ The data API stores the facts that the monitoring service posts. It does not rea
 
 ## App
 
-- It offers the pairs that its deployment manifest lists. A stablecoin with no listed pair is not offered for a new schedule. At the initial launch, it offers DOC on idle and on LayerBank.
+- It offers the pairs that its deployment manifest lists. A stablecoin with no listed pair is not offered for a new schedule. At the initial launch, it accepts new strategies and deposits only in DOC, on idle and on LayerBank. It shows USDRIF and USDT0 as "Coming soon". For an existing schedule, only new deposits are closed for these two.
 - Before a create or a deposit, it reads the pair's handler and deposit pause on the registry. A missing handler, a paused pair, or a failed read disables the create and the deposit.
 - It accepts a schedule only against the token minimum (`getTokenMinPurchaseAmount`) and the minimum period (`getMinPurchasePeriod`) that it reads on chain. The manifest minimum is display data only.
 - For a LayerBank route, it shows an indicative supply APY from the LayerBank pool's current variable rate. The figure assumes that rate for one year with per-second compounding. It excludes incentive rewards. It is not guaranteed and it is not a BitChill rate. When the read fails, the app shows that the APY is not available.

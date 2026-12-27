@@ -10,7 +10,7 @@ sidebar_position: 1
 
 BitChill is a dollar-cost averaging protocol on Rootstock. You deposit a stablecoin on a schedule. A swapper can buy rBTC for you on a UTC-day cadence. rBTC is the native asset of Rootstock.
 
-The contracts in these pages are not deployed.
+These pages describe BitChill V2. Its contracts are on Rootstock mainnet. See the [contract addresses](/docs/contracts/addresses).
 
 ### Which stablecoins and routes does the initial launch support?
 
@@ -23,10 +23,10 @@ Yes. The protocol implements three stablecoins:
 | Stablecoin | Decimals | Purchase venue | Initial launch |
 | --- | --- | --- | --- |
 | DOC | 18 | Money on Chain | Idle and LayerBank |
-| USDRIF | 18 | Uniswap V3 | Implemented. Not enabled. |
-| USDT0 | 6 | Uniswap V3 | Implemented. Not enabled. |
+| USDRIF | 18 | Uniswap V3 | Coming soon |
+| USDT0 | 6 | Uniswap V3 | Coming soon |
 
-The USDRIF and USDT0 DEX handlers are implemented and tested. The route table is on the [supported tokens page](/docs/getting-started/supported-assets#route-pairs).
+The USDRIF and USDT0 DEX handlers are deployed. The app does not open them at launch: it shows them as "Coming soon", and it does not accept new strategies or deposits in them. The route table is on the [supported tokens page](/docs/getting-started/supported-assets#route-pairs).
 
 ### Why does the initial launch support DOC only?
 
@@ -34,15 +34,21 @@ A USDRIF or USDT0 purchase swaps on Rootstock Uniswap V3 pools. The swapper's ex
 
 ### Can USDRIF and USDT0 be enabled later?
 
-Yes. A reviewed configuration can enable them when Rootstock DEX liquidity is deep enough for the execution-quality rules. No contract code change is needed. The owner deploys and assigns the DEX handlers, and the operators configure the offchain services. See [Enabling USDRIF and USDT0](/docs/getting-started/supported-assets#enabling-usdrif-and-usdt0).
+Yes. A reviewed configuration can enable them when Rootstock DEX liquidity is deep enough for the execution-quality rules. No contract code change is needed. The DEX handlers are already deployed and assigned. The operators must configure the offchain services and the app. See [Enabling USDRIF and USDT0](/docs/getting-started/supported-assets#enabling-usdrif-and-usdt0).
 
 ### Is this version audited?
 
-Kann Audits reviewed this version by hand in November 2026 and found no Critical, High or Medium issues. The 2025 Ivan Fitro reports cover the V1 protocol, not this version. A further audit is planned. The protocol is not deployed before that audit. See [Audit status](/docs/security/audits).
+Two manual reviews cover V2. Kann Audits reviewed it in November 2026, and Zealynx Security reviewed it in December 2026. Neither found Critical, High or Medium issues. A review is not a guarantee. The 2025 Ivan Fitro reports cover the V1 protocol, not this version. See [Audit status](/docs/security/audits) for the findings and the limits.
 
 ### Where are the contracts?
 
-The protocol contracts are not deployed. The [address page](/docs/contracts/addresses) does not list a manager, a registry, a handler, a swapper, or a fee collector.
+On Rootstock mainnet. The [address page](/docs/contracts/addresses) lists the eight contracts, the roles and the tokens.
+
+## BitChill V1
+
+### I used BitChill V1. What about my funds?
+
+V1 and V2 are separate. Funds in V1 stay in V1. They do not move to V2 by themselves. You can withdraw your V1 funds at [v1.bitchill.app](https://v1.bitchill.app).
 
 ## Schedules
 
@@ -58,7 +64,7 @@ A purchase needs an allowlisted swapper, enough principal for the gross amount, 
 
 ### What is the minimum purchase?
 
-The DcaManager owner sets a minimum for each stablecoin and can change it after launch. The app reads the current value on chain before it accepts a schedule. The deployment configuration starts DOC at 25 DOC. A minimum is in that token's decimals: USDT0 has 6 decimals, and DOC and USDRIF have 18. A change applies to new schedules and to purchase-amount edits, not to the stored amount of an existing schedule. There is no live minimum yet, because the contracts are not deployed.
+The DcaManager owner sets a minimum for each stablecoin and can change it after launch. The app reads the current value on chain before it accepts a schedule. The deployment configuration starts DOC at 25 DOC. A minimum is in that token's decimals: USDT0 has 6 decimals, and DOC and USDRIF have 18. A change applies to new schedules and to purchase-amount edits, not to the stored amount of an existing schedule.
 
 At creation, the purchase amount also cannot exceed the deposit. A later edit can set an amount above the schedule balance. The schedule then does not buy until its balance covers one purchase, for example after a deposit or a lower purchase amount.
 
@@ -66,11 +72,39 @@ At creation, the purchase amount also cannot exceed the deposit. A later edit ca
 
 Yes, up to the cap for that stablecoin. The deployment configuration uses a cap of 10. Each schedule has its own id, balance, amount, cadence, and route. rBTC for the same token and route is stored in one handler.
 
+## Pauses
+
+A schedule is what the app calls a strategy. There are two different pauses.
+
+| Pause | Who can set it | What it stops |
+| --- | --- | --- |
+| Schedule pause | Only you, the owner of the schedule | Purchases for that one schedule |
+| Deposit pause | Only the contract owner, the [BitChill Safe](/docs/contracts/addresses#roles) | New schedules and new deposits for one stablecoin and route |
+
 ### What does a schedule pause do?
 
-It blocks purchases for that schedule. It does not block a withdrawal, a delete, an rBTC claim, or an edit. A deposit pause blocks new deposits for one token and one route, and it also leaves those exits open.
+It changes only the purchases. The schedule does not buy while it is paused. Your funds stay on their route:
 
-The protected purchase window can block an edit, a delete, and some withdrawals for five blocks. This includes a lending-share withdrawal. An rBTC claim stays open. Website data never blocks your exit.
+- On the idle route (the app calls it "No lending"), the handler holds the stablecoin.
+- On the LayerBank route, the stablecoin stays lent. Interest continues to accrue, and LayerBank's risk continues to apply.
+
+You resume the schedule when you want purchases again. Missed purchases are not made up.
+
+### What does a deposit pause do?
+
+It blocks new schedules and new deposits for one stablecoin and one route. It does not pause existing schedules: their purchases can continue. Their funds stay on their route, and interest on the LayerBank route continues to accrue.
+
+### What can I still do during a pause?
+
+Neither pause blocks a withdrawal, a delete, or an rBTC claim. You can also still edit your schedule.
+
+One short exception applies, with or without a pause. A swapper can open a protected purchase window of five blocks. During the window, the contract refuses a delete, a withdrawal of stablecoin or interest, a lending-share withdrawal, and an edit of the amount, the cadence, or the schedule pause. These calls work again after the window. An rBTC claim stays open. Website data never blocks your exit.
+
+### Can a withdrawal from the LayerBank route fail?
+
+Yes. This is not a BitChill pause. A stablecoin withdrawal from the LayerBank route needs LayerBank to have enough free stablecoin and to permit the withdrawal. The app checks LayerBank's free stablecoin. When there is not enough for your withdrawal, the app tells you and disables the withdrawal button. You can try a smaller amount, or try again later. An rBTC claim does not depend on LayerBank.
+
+## Funds and delete
 
 ### What does delete return?
 

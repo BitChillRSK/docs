@@ -4,7 +4,7 @@ sidebar_position: 3
 
 # Manage a schedule
 
-You manage a schedule with the stablecoin and the decimal schedule id. The contracts are not deployed. These calls are the protocol behavior after deployment.
+You manage a schedule with the stablecoin and the decimal schedule id. The app calls a schedule a strategy.
 
 ## Actions
 
@@ -23,7 +23,7 @@ You manage a schedule with the stablecoin and the decimal schedule id. The contr
 
 A schedule pause blocks purchases for that schedule. A deposit pause blocks new deposits for one token and one route. That pause is an owner setting on the pair.
 
-Neither pause blocks a withdrawal, a delete, an rBTC claim, or an edit. The protected purchase window is the exception for some of those calls. Website data never blocks a user exit. You exit by calling the contract from your account.
+Neither pause blocks a withdrawal, a delete, an rBTC claim, or an edit. The protected purchase window is the exception for some of those calls. Website data never blocks a user exit. You exit by calling the contract from your account. The [pause questions](/docs/resources/faq#pauses) say what each pause does.
 
 ## Protected purchase window
 

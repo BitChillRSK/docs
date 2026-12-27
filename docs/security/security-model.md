@@ -4,7 +4,7 @@ sidebar_position: 2
 
 # Security model
 
-This page describes the controls in the undeployed contracts. Kann Audits reviewed this version by hand in November 2026. A further audit is planned. The protocol is not deployed before that audit.
+This page describes the controls in the V2 contracts. Kann Audits and Zealynx Security reviewed this version by hand in 2026. A review is not a guarantee. See [Audit status](/docs/security/audits). The contract owner is the [BitChill Safe](/docs/contracts/addresses#roles).
 
 ## User control
 
@@ -67,7 +67,7 @@ A purchase or a lending route depends on systems outside these contracts:
 - Money on Chain, for a DOC purchase
 - LayerBank, for a LayerBank route
 - Rootstock block production and gas
-- Uniswap V3 and the Money on Chain BTC/USD oracle, for a USDRIF or USDT0 purchase through a DEX handler. The initial launch does not enable those handlers.
+- Uniswap V3 and the Money on Chain BTC/USD oracle, for a USDRIF or USDT0 purchase through a DEX handler. The app does not open those handlers at launch.
 
 The initial launch supports DOC only, on idle and LayerBank. Sovryn and Tropykus are not routes in this protocol. The idle route does not depend on a lending venue.
 
@@ -85,7 +85,7 @@ The bound applies to the percentage only. Replacing the oracle with `setMocOracl
 
 ## Deployment shape
 
-The deployment creates new contract instances. The registry owner assigns each handler once, and an assignment cannot be replaced. A later pair, such as a USDRIF or USDT0 DEX handler, is a new handler contract and a new assignment on the same registry. These pages do not describe a proxy upgrade of a live deployment, because this version is not deployed.
+The V2 deployment created new contract instances. They are not upgradeable proxies. The registry owner assigns each handler once, and an assignment cannot be replaced. The deployment assigned the six handlers. A later pair is a new handler contract and a new assignment on the same registry.
 
 ## Read next
 
