@@ -4,13 +4,13 @@ Documentation for the BitChill dollar-cost averaging protocol on Rootstock.
 
 **Site**: [docs.bitchill.app](https://docs.bitchill.app)
 
-## About this draft
+## About these pages
 
-These pages describe the new protocol. The protocol contracts are not deployed. Kann Audits reviewed this version by hand in November 2026. A further audit is planned. The protocol is not deployed before that audit.
+These pages describe BitChill V2. Its contracts were deployed on Rootstock mainnet on 26 December 2026. Kann Audits and Zealynx Security reviewed this version by hand in 2026. The contract addresses and the audit status are in `docs/contracts/addresses.md` and `docs/security/audits.md`.
 
-A schedule spends a gross stablecoin amount and buys rBTC. The purchase fee is taken in rBTC from the swap output. The user receives buyer-net rBTC. The idle route earns no lending yield.
+Each purchase debits a gross stablecoin amount from a schedule and buys rBTC. On a lending route, the stablecoin actually spent can differ. The purchase fee is taken in rBTC from the swap output. The user receives buyer-net rBTC. The idle route earns no lending yield.
 
-The pages describe the full protocol and mark the initial launch separately. The initial launch supports DOC only, on the idle route (index 0) and the LayerBank route (index 1). The USDRIF and USDT0 DEX handlers are implemented and tested. The initial launch does not enable them. A reviewed configuration can enable them when Rootstock DEX liquidity is deep enough for the execution-quality rules. LayerBank is the only lending route at launch. Sovryn and Tropykus are not routes in this protocol.
+The pages describe the full protocol and mark the initial launch separately. At the initial launch, the app supports DOC only, on the idle route (index 0) and the LayerBank route (index 1). The USDRIF and USDT0 DEX handlers are deployed. The app does not open them at launch. LayerBank is the only lending route at launch. Sovryn and Tropykus are not routes in this protocol.
 
 ## Development
 
@@ -39,7 +39,7 @@ The local server uses port 3000.
 npm run build
 ```
 
-The static site is written to `build`. Do not run the deploy script for this draft.
+The static site is written to `build`. Do not run the npm deploy script.
 
 ## Page map
 

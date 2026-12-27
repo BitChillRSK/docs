@@ -4,9 +4,9 @@ sidebar_position: 2
 
 # Create a schedule
 
-A schedule spends one stablecoin on one route and buys rBTC on a UTC-day cadence. The contracts that accept this call are not deployed.
+A schedule spends one stablecoin on one route and buys rBTC on a UTC-day cadence. The app calls a schedule a strategy.
 
-At the initial launch, a schedule uses DOC on the idle route (index 0) or the LayerBank route (index 1). The protocol also implements USDRIF and USDT0, which the initial launch does not enable. See [Initial launch](/docs/getting-started/supported-assets#initial-launch-doc-only).
+At the initial launch, a schedule uses DOC on the idle route (index 0) or the LayerBank route (index 1). The protocol also implements USDRIF and USDT0, which the app does not open at launch. See [Initial launch](/docs/getting-started/supported-assets#initial-launch-doc-only).
 
 ## Call
 
@@ -18,7 +18,7 @@ At the initial launch, a schedule uses DOC on the idle route (index 0) or the La
 - `purchasePeriod`, the cadence in seconds
 - `routeIndex`, the route that will hold the funds
 
-Approve the handler for that token and route. Approve the full deposit. Then call the manager. The handler pulls the deposit to itself. The schedule is credited with that full amount. The handler address comes from the deployment record after deployment. The protocol is not deployed, so this page does not publish a handler address.
+Approve the handler for that token and route. Approve the full deposit. Then call the manager. The handler pulls the deposit to itself. The schedule is credited with that full amount. The handler addresses are on the [address page](/docs/contracts/addresses).
 
 ## Checks
 
@@ -42,11 +42,11 @@ The DcaManager owner sets the minimum purchase amount for each stablecoin with `
 - A change applies to a new schedule and to a purchase-amount edit. It does not change the stored amount of an existing schedule. A purchase does not check the minimum.
 - The minimum is in the token's own base units. There is no single raw-unit minimum for every stablecoin. USDT0 uses 6 decimals. DOC and USDRIF use 18 decimals.
 - The contract repository's deployment configuration starts DOC at 25 whole tokens. That is a starting value, not a fixed rule.
-- Before a DEX token is enabled, the owner sets its minimum. Without a minimum, a create for that token reverts.
+- The deployment configuration also set a minimum of 25 whole tokens for USDRIF and USDT0. Without a minimum, a create for a token reverts.
 
 ### Period and schedule cap
 
-The deployment configuration sets the minimum period to 7 days and the schedule cap to 10 schedules for each token. The owner can change these values. None of these values is a live setting, because the contracts are not deployed.
+The deployment configuration sets the minimum period to 7 days and the schedule cap to 10 schedules for each token. The owner can change these values. The app reads the current values on chain.
 
 ## Schedule id
 
@@ -54,7 +54,7 @@ The new id is the next decimal counter value. The first id is 1. You keep the id
 
 ## Cadence anchor
 
-A new schedule has a cadence anchor of zero. The anchor is not the creation time, and it is not the purchase time. The first purchase is eligible on the creation UTC day once the swapper submits it. That purchase sets the anchor to the UTC midnight of that day. A later purchase becomes eligible at 00:00 UTC on the due day. Missed slots are skipped. There is no catch-up. The contract does not promise a minute.
+A new schedule has a cadence anchor of zero. The anchor is not the creation time, and it is not the purchase time. The first purchase can run from the creation day on, when the swapper submits it. The first successful purchase sets the anchor to midnight UTC of the day it runs. A later purchase becomes eligible at 00:00 UTC on the due day. Missed slots are skipped. There is no catch-up. The contract does not promise a minute.
 
 ## After creation
 

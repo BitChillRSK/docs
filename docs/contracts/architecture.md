@@ -4,9 +4,9 @@ sidebar_position: 1
 
 # Architecture
 
-BitChill uses one manager, one registry, and one handler for each stablecoin and route. The contracts are not deployed.
+BitChill uses one manager, one registry, and one handler for each stablecoin and route. The V2 contracts are [deployed on Rootstock mainnet](/docs/contracts/addresses).
 
-This page describes every production contract in the protocol source. The initial launch assigns two of the handlers: DOC idle and DOC LayerBank. See [Initial launch](/docs/getting-started/supported-assets#initial-launch-doc-only).
+This page describes every production contract in the protocol source. All six handlers are deployed and assigned. The app uses two of them at launch: DOC idle and DOC LayerBank. See [Initial launch](/docs/getting-started/supported-assets#initial-launch-doc-only).
 
 ```mermaid
 flowchart TB
@@ -23,7 +23,7 @@ flowchart TB
     Manager -->|handler lookup| Admin
     Manager -->|stablecoin and rBTC| Handler
     Handler -->|hold or lend| Venue
-    Handler -->|gross stablecoin purchase| Purchase
+    Handler -->|send retrieved stablecoin| Purchase
 ```
 
 ## DcaManager
@@ -69,14 +69,14 @@ Each handler contract combines one holding base with one purchase venue:
 
 The protocol source has these production handler contracts:
 
-| Contract | Stablecoin | Route | Holding base | Purchase venue | Initial launch |
+| Contract | Stablecoin | Route | Holding base | Purchase venue | In the app at launch |
 | --- | --- | --- | --- | --- | --- |
-| `IdleDocHandlerMoc` | DOC | 0 | Idle | Money on Chain | Assigned |
-| `LayerBankDocHandlerMoc` | DOC | 1 | LayerBank lending | Money on Chain | Assigned |
-| `IdleHandlerDex` | USDRIF, USDT0 (one deployment each) | 0 | Idle | Uniswap V3 | Not assigned |
-| `LayerBankHandlerDex` | USDRIF, USDT0 (one deployment each) | 1 | LayerBank lending | Uniswap V3 | Not assigned |
+| `IdleDocHandlerMoc` | DOC | 0 | Idle | Money on Chain | Used |
+| `LayerBankDocHandlerMoc` | DOC | 1 | LayerBank lending | Money on Chain | Used |
+| `IdleHandlerDex` | USDRIF, USDT0 (one deployment each) | 0 | Idle | Uniswap V3 | Coming soon |
+| `LayerBankHandlerDex` | USDRIF, USDT0 (one deployment each) | 1 | LayerBank lending | Uniswap V3 | Coming soon |
 
-The DEX handlers are implemented and tested. The initial launch does not assign them. See [Enabling USDRIF and USDT0](/docs/getting-started/supported-assets#enabling-usdrif-and-usdt0). Sovryn and Tropykus are not handler routes in this protocol. The source keeps a test-only Sovryn adapter in `src/sovryn-legacy` and a test-only Tropykus adapter in `src/tropykus-legacy`. Both are outside the deployment and the audit scope. Only local and fork test lanes build them, and no production deployment uses them. The deploy scripts reject Sovryn on a live network and register no route 2. An idle handler does not lend. See [Not at launch](/docs/getting-started/supported-assets#not-at-launch).
+The DEX handlers are deployed. The app does not open them at launch. See [Enabling USDRIF and USDT0](/docs/getting-started/supported-assets#enabling-usdrif-and-usdt0). Sovryn and Tropykus are not handler routes in this protocol. The source keeps a test-only Sovryn adapter in `src/sovryn-legacy` and a test-only Tropykus adapter in `src/tropykus-legacy`. Both are outside the deployment and the audit scope. Only local and fork test lanes build them, and no production deployment uses them. The deploy scripts reject Sovryn on a live network and register no route 2. An idle handler does not lend. See [Not at launch](/docs/getting-started/supported-assets#not-at-launch).
 
 ### Shared building blocks
 
@@ -103,7 +103,9 @@ The DEX handlers are implemented and tested. The initial launch does not assign 
 
 ## Purchase path
 
-The swapper submits one or more due schedule ids for one stablecoin and one route. The manager reads the buyer and the gross amount from the schedule. The handler spends that gross stablecoin. The fee is a share of the measured rBTC output. The buyer is credited with buyer-net rBTC.
+The swapper submits one or more due schedule ids for one stablecoin and one route. The manager reads the buyer and the gross amount from the schedule and debits that amount. The handler spends the stablecoin that it retrieves. The fee is a share of the measured rBTC output. The buyer is credited with buyer-net rBTC.
+
+On a lending route, a user's shares can be worth less than the scheduled amount. The handler then lowers that row's weight to what the shares cover, and spends the stablecoin actually redeemed. The fee and each buyer's part use these funded weights. A row worth zero reverts the batch. See [How rBTC is split](/docs/user-guide/fees#how-rbtc-is-split).
 
 A batch carries a gross minimum output and the stablecoin input that the minimum was quoted for. The handler scales the minimum to the actual input and rounds up. If the measured gross output is below the scaled minimum, the purchase reverts. See [Purchase minimum](/docs/contracts/core-contracts#purchase-minimum).
 
@@ -116,6 +118,6 @@ A lending route can fail to pay stablecoin, for example after an unexpected upgr
 ## Read next
 
 - [Core calls](/docs/contracts/core-contracts)
-- [Address status](/docs/contracts/addresses)
+- [Contract addresses](/docs/contracts/addresses)
 - [Integration notes](/docs/contracts/integration)
 - [Offchain services](/docs/contracts/offchain-services)

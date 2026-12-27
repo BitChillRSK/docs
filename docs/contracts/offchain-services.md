@@ -4,7 +4,7 @@ sidebar_position: 5
 
 # Offchain services
 
-The contracts hold the funds and enforce the rules. Four offchain services work around them: the BitChill swapper, the monitoring service, the data API, and the app. These services are operated software, not contracts. Their addresses and settings come from deployment configuration. The protocol is not deployed, so these pages publish no service address and no operator value.
+The contracts hold the funds and enforce the rules. Four offchain services work around them: the BitChill swapper, the monitoring service, the data API, and the app. These services are operated software, not contracts. Their addresses and settings come from deployment configuration. These pages publish no service address and no operator value.
 
 No service is needed for a user exit. A user can withdraw, delete, and claim with a direct contract call. A missing or stale offchain copy never blocks that call.
 
@@ -37,7 +37,7 @@ Each service knows the catalog: DOC, USDRIF, and USDT0, each on idle (index 0) a
 | Data API | The deployment manifest |
 | App | The deployment manifest, checked on chain before a create or a deposit |
 
-Any non-empty subset of the catalog pairs is valid. The initial launch configures two pairs: DOC idle and DOC LayerBank. A catalog pair that a later reviewed configuration assigns on the same contracts needs configuration only, not code. A venue outside the catalog needs code for its name and its lending rule.
+Any non-empty subset of the catalog pairs is valid. The V2 registry has all six pairs. At launch, the swapper buys only DOC idle and DOC LayerBank, and the app accepts new strategies and deposits only on those two. Opening another catalog pair needs configuration only, not code. A venue outside the catalog needs code for its name and its lending rule.
 
 ## Swapper
 
@@ -67,10 +67,10 @@ The BitChill swapper is an allowlisted account that submits purchase batches. Th
 
 These rules apply when a reviewed configuration enables a DEX token. The initial launch does not enable USDRIF or USDT0.
 
-- It accepts only one configured swap path for each DEX token: USDRIF → USDT0 (0.05% pool) → WRBTC (0.30% pool), and USDT0 → WRBTC (0.30% pool). Before a quote, it reads the handler's active path on chain. A different path omits that handler's group.
+- It starts with the deployed paths: USDRIF → USDT0 (0.05% pool) → WRBTC (0.30% pool), and USDT0 → WRBTC (0.30% pool). When configured, it can switch a handler among the paths that the owner allows. Before a quote, it reads the handler's active path on chain.
 - It quotes the DEX groups of one transaction together, in transaction order, because a later group trades after the earlier groups on a shared pool.
 - Execution quality: it omits a group whose quote is too far below the reference that the handler's own oracle gives.
-- Capacity limits: the swapper also applies the DEX cost limits and leaves out the newest requests when a batch is too expensive. It never splits a handler group into several transactions. See [DEX purchase rules](/docs/user-guide/purchase-limits).
+- Capacity limits: the swapper also applies the DEX cost limits and leaves out the newest requests when a batch is too expensive. It does not split a batch to meet these limits. Gas limits can still need separate transactions. See [DEX purchase rules](/docs/user-guide/purchase-limits).
 
 ### Failure handling
 
@@ -100,7 +100,7 @@ The monitoring service turns contract logs into facts for the data API.
 
 The data API stores the facts that the monitoring service posts. It does not read the chain. The contracts stay the source of truth.
 
-- It serves one deployment from a deployment manifest. The manifest gives the deployment id, the chain id, the manager, the registry, and each active stablecoin and route with its handler. The initial launch manifest lists DOC idle and DOC LayerBank.
+- It serves one deployment from a deployment manifest. The manifest gives the deployment id, the chain id, the manager, the registry, and each active stablecoin and route with its handler.
 - A seed step registers the manifest rows. A later pair is appended to the same deployment. The values that identify a registered deployment stay fixed: the addresses, the token decimals, the handler of each route, and the route name and lending flag. A change to one of them, or a removed pair, is refused. The token minimum follows the configured manifest.
 - Each fact must come from the right contract: a schedule fact from the manager, a deposit-pause fact from the registry, and a purchase, fee, yield, or cash fact from a handler in the manifest.
 - Read routes are under `/api/v2/deployments/:deploymentId/`. They cover the deployment and pair metadata with the deposit-pause flag, schedules and due schedules, purchases, purchase batches, fee credits, interest and cash flows, lending-share withdrawals, and reporting totals.
@@ -110,12 +110,12 @@ The data API stores the facts that the monitoring service posts. It does not rea
 
 ## App
 
-- It offers the pairs that its deployment manifest lists. A stablecoin with no listed pair is not offered for a new schedule. At the initial launch, it offers DOC on idle and on LayerBank.
+- It offers the pairs that its deployment manifest lists. A stablecoin with no listed pair is not offered for a new schedule. At the initial launch, it accepts new strategies and deposits only in DOC, on idle and on LayerBank. It shows USDRIF and USDT0 as "Coming soon". For an existing schedule, only new deposits are closed for these two.
 - Before a create or a deposit, it reads the pair's handler and deposit pause on the registry. A missing handler, a paused pair, or a failed read disables the create and the deposit.
 - It accepts a schedule only against the token minimum (`getTokenMinPurchaseAmount`) and the minimum period (`getMinPurchasePeriod`) that it reads on chain. The manifest minimum is display data only.
 - For a LayerBank route, it shows an indicative supply APY from the LayerBank pool's current variable rate. The figure assumes that rate for one year with per-second compounding. It excludes incentive rewards. It is not guaranteed and it is not a BitChill rate. When the read fails, the app shows that the APY is not available.
 - For interest actions, it reads `getAccruedInterest` on chain.
-- It shows the gross stablecoin cost and the buyer-net rBTC. It does not show a per-purchase fee row.
+- It shows the gross purchase amount and the buyer-net rBTC. It does not show a per-purchase fee row.
 - Existing schedules and exits stay visible for every pair that the manifest lists. A schedule that a lending-share withdrawal set to zero stays visible and can be funded again.
 - The lending-share withdrawal flow is behind a build flag that is off by default. With the flag off, the app shows no offer and no button. It still shows the shares that stay booked for the user on a token and route, because anyone can call the function outside the app. A failed read shows as unavailable, not as zero. BitChill turns it on only if stablecoin withdrawals from a lending route become impossible, for example after an unexpected lending protocol upgrade. It then offers the call after a recognized lending-venue failure on a LayerBank pair. It simulates the call first. It explains that the user receives receipt tokens and redeems them at LayerBank on its conditions. It also explains that there is no guarantee of immediate stablecoin.
 

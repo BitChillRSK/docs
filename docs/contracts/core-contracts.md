@@ -4,7 +4,7 @@ sidebar_position: 2
 
 # Core calls
 
-These signatures describe the undeployed protocol. Do not send them to an old deployment. No manager address is published on the address page.
+These signatures describe BitChill V2. Take the manager address from the [address page](/docs/contracts/addresses). Do not send these calls to a V1 contract.
 
 ## DcaManager user calls
 
@@ -32,7 +32,7 @@ function withdrawAllAccumulatedRbtc(address[] calldata tokens, uint256[] calldat
 
 `withdrawAllAccumulatedRbtc` is the only rBTC claim call. Its two arrays are positional pairs of token and route. For one pair, pass one-element arrays. For several pairs, pass one entry for each pair. A pair with no handler or with a zero balance is skipped. Empty arrays or arrays of different length revert. The [integration notes](/docs/contracts/integration#claim-rbtc) give examples.
 
-`withdrawTokenAndInterest` and `topUpFromInterest` are for a lending route. An idle schedule reverts those calls. `topUpFromInterest` adds lending interest to one schedule's principal. It does not move tokens out. A delete returns principal and does not claim interest or rBTC. Read accrued interest with `getAccruedInterest`. These pages do not publish an interest figure.
+`withdrawTokenAndInterest` and `topUpFromInterest` are for a lending route. An idle schedule reverts those calls, and so does `getAccruedInterest` on an idle route. `withdrawAllAccumulatedInterest` does not revert for an idle or unassigned pair: it skips it. `topUpFromInterest` adds lending interest to one schedule's principal. It does not move tokens out. The new balance must pay for at least one more whole purchase than the old balance. A delete requests the remaining principal and does not claim interest or rBTC. The [payout can be lower](/docs/user-guide/manage-schedules#withdraw-and-delete) than the booked amount. Read accrued interest with `getAccruedInterest`. These pages do not publish an interest figure.
 
 A withdrawal amount of the maximum `uint256` value means the whole principal of that schedule.
 
@@ -58,7 +58,7 @@ function withdrawLendingShares(address token, uint256 routeIndex) external;
 
 **When it is blocked.**
 
-- During a protected window. A window opened in block `N` blocks the call from block `N` through block `N + 4`, inclusive. The call is available from block `N + 5`, unless another window extends the restriction.
+- During a protected window. A window opened in block `N` blocks the call from block `N` through block `N + 4`, inclusive. The call is possible from block `N + 5`, if no new window has opened. A swapper can open consecutive windows.
 - While the lending protocol blocks receipt-token transfers. On LayerBank, a paused reserve blocks the transfer and so blocks this call. A frozen reserve does not block it under the pinned implementation.
 
 **Reverts.**
@@ -132,7 +132,7 @@ The ABI type of `Batch` is `(uint64[],address,uint256,uint256,uint256)`. `quoted
 
 The manager reads the buyer and the gross purchase amount of each row from storage. It then calls the handler with `batchBuyRbtc(address[],uint64[],uint256[],uint256,uint256)` (selector `0x3f412b64`). Only the manager can call that handler function.
 
-The protected window lasts five blocks. During it, the contract refuses amount edits, period edits, pause edits, deletes, principal withdrawals, interest withdrawals, and lending-share withdrawals. An rBTC claim stays open. A deposit and a new schedule stay open. A window opened in block `N` blocks these calls from block `N` through block `N + 4`, inclusive. They are available again from block `N + 5`, unless another window extends the restriction.
+The protected window lasts five blocks. During it, the contract refuses amount edits, period edits, pause edits, deletes, principal withdrawals, interest withdrawals, and lending-share withdrawals. An rBTC claim stays open. A deposit, a new schedule, and an interest top-up stay open. A window opened in block `N` blocks these calls from block `N` through block `N + 4`, inclusive. They are possible again from block `N + 5`, if no new window has opened. A swapper can open the next window at once, so consecutive windows can keep the calls blocked. `revokeSwapper` removes a swapper. See [Protected purchase window](/docs/user-guide/manage-schedules#protected-purchase-window).
 
 ## Purchase minimum
 
@@ -150,8 +150,8 @@ Each venue adds its own check:
 
 | Venue | Check in the handler |
 | --- | --- |
-| Money on Chain (DOC, initial launch) | The handler passes no minimum to Money on Chain and has no oracle floor. The scaled caller minimum is the only output check. |
-| Uniswap V3 (USDRIF, USDT0, DEX handlers not enabled at the initial launch) | The handler gives the router the larger of the scaled caller minimum and the oracle floor as `amountOutMinimum`. The router enforces this value and reverts the swap when the output is lower. The handler does not compare the measured WRBTC with the oracle floor. The measured WRBTC must still reach the scaled caller minimum (`PurchaseRbtc__BelowSwapperMinimum`). |
+| Money on Chain (DOC, initial launch) | The handler passes no minimum to Money on Chain and has no oracle floor. The handler requires a non-zero output. The minimum sent by the swapper is the price check, when it is supplied. BitChill's swapper policy is to send a positive one. |
+| Uniswap V3 (USDRIF, USDT0, not open in the app at launch) | The handler gives the router the larger of the scaled caller minimum and the oracle floor as `amountOutMinimum`. The router enforces this value and reverts the swap when the output is lower. The handler does not compare the measured WRBTC with the oracle floor. The measured WRBTC must still reach the scaled caller minimum (`PurchaseRbtc__BelowSwapperMinimum`). |
 
 ## Money on Chain handler
 
@@ -159,7 +159,7 @@ A DOC handler calls `redeemFreeDoc(amount)` on the Money on Chain proxy from its
 
 ## DEX handler settings
 
-The DEX handlers are implemented and tested. The initial launch does not enable them. This section is the protocol reference for a later reviewed configuration.
+The DEX handlers are deployed. The app does not open them at launch. This section is the protocol reference for them.
 
 ```solidity
 // Owner only
@@ -249,7 +249,7 @@ function areDepositsPaused(address token, uint256 routeIndex) external view retu
 function isSwapper(address account) external view returns (bool);
 ```
 
-A route class is set once. A handler assignment is add-only. One handler address backs one pair. The [architecture page](/docs/contracts/architecture#operationsadmin) lists the checks of `assignHandler`. The initial launch registers route 1 as a lending route and assigns two handlers: DOC idle and DOC LayerBank. It does not register route 2. A later reviewed configuration can assign the USDRIF and USDT0 DEX handlers on the same registry. A deposit pause blocks new deposits for that pair. It does not block a purchase, an edit, a withdrawal, a delete, or an rBTC claim.
+A route class is set once. A handler assignment is add-only. One handler address backs one pair. The [architecture page](/docs/contracts/architecture#operationsadmin) lists the checks of `assignHandler`. The V2 deployment registered route 1 as a lending route and assigned the six handlers. It did not register route 2. Only the `OperationsAdmin` owner sets a deposit pause. It blocks `createDcaSchedule` and `depositToken` for that pair. It does not block a purchase, `topUpFromInterest`, an edit, a withdrawal, a delete, or an rBTC claim.
 
 ## Fee settings on a handler
 
@@ -264,7 +264,7 @@ function setFeeRateParams(uint256 minFeeRate, uint256 maxFeeRate, uint256 feePur
 function getFeeSettings() external view returns (FeeSettings memory);
 ```
 
-Rates are basis points. The maximum rate cannot be above 500. The weight is applied to the rBTC output. The purchase still spends the gross stablecoin amount. No live rate is published. The [fees page](/docs/user-guide/fees#fee-formula) gives the formula and the rBTC split.
+Rates are basis points. The maximum rate cannot be above 500. The weight is applied to the rBTC output. The schedule is still debited the gross amount. These pages do not publish a live rate. The [fees page](/docs/user-guide/fees#fee-formula) gives the formula and the rBTC split.
 
 ## Validation that callers hit
 
@@ -273,9 +273,9 @@ Rates are basis points. The maximum rate cannot be above 500. The weight is appl
 - The period is a whole number of UTC days and meets the protocol minimum.
 - The schedule id exists for that token and belongs to the caller.
 - A delete index currently points at that id.
-- The first purchase is eligible on the creation UTC day once the swapper submits it. A later purchase becomes eligible at 00:00 UTC on the due day. Missed slots are skipped. There is no catch-up.
+- The first purchase has no due date. It sets the anchor to midnight UTC of the day it runs. A later purchase becomes eligible at 00:00 UTC on the due day. `setPurchasePeriod` keeps the anchor. Missed slots are skipped. There is no catch-up.
 - A purchase needs enough principal for one gross purchase.
 
 ## Source
 
-The public contract repository is [dca-contracts](https://github.com/BitChillRSK/dca-contracts). These pages do not point at a deployed instance.
+The public contract repository is [dca-contracts](https://github.com/BitChillRSK/dca-contracts). The [address page](/docs/contracts/addresses) lists the deployed contracts and the release.
