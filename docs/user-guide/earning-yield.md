@@ -23,13 +23,15 @@ A purchase spends the schedule's gross purchase amount. It does not spend a sepa
 
 ## What you can do with interest
 
-On a lending route, the contract has calls to withdraw accrued lending interest and to credit some of it to a schedule's spendable balance. An idle route rejects an interest withdrawal.
+On a lending route, you can withdraw accrued interest or add some of it to a schedule's spendable balance (a top-up). A top-up must pay for at least one more whole purchase.
+
+The bulk interest withdrawal skips idle pairs and pairs with no handler. The combined principal-and-interest withdrawal, the interest quote, and the top-up need a lending route. They revert on an idle route.
 
 These pages do not show the amount. The manager view `getAccruedInterest(user, token, routeIndex)` returns it for one lending route, and the app reads it there. An idle route has no interest.
 
-A delete returns principal. A delete does not claim interest. A principal withdrawal does not claim interest. Use the interest call when you want the interest.
+A [delete](/docs/user-guide/manage-schedules#withdraw-and-delete) does not claim interest. A principal withdrawal does not claim interest. Use the interest call when you want the interest.
 
-A schedule pause does not block an interest withdrawal. A deposit pause does not block it. The protected purchase window can block an interest withdrawal for five blocks. Website data does not block it.
+A schedule pause does not block an interest withdrawal. A deposit pause does not block it. The [protected purchase window](/docs/user-guide/manage-schedules#protected-purchase-window) can block an interest withdrawal. Website data does not block it.
 
 ## Risk
 

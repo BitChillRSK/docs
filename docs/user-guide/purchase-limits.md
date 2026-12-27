@@ -4,13 +4,15 @@ sidebar_position: 7
 
 # DEX purchase rules
 
-These rules apply to a USDRIF or USDT0 purchase. Both stablecoins buy rBTC through Uniswap V3. They share the same Bitcoin pool, so a large weekly batch moves the price for every schedule in that batch. These rules do not apply to DOC. A DOC purchase redeems at Money on Chain and has no capacity limit.
+These rules apply to a USDRIF or USDT0 purchase. Both stablecoins buy rBTC through Uniswap V3. They share the same Bitcoin pool, so a large weekly batch moves the price for every schedule in that batch. These rules do not apply to DOC. A DOC purchase redeems at Money on Chain. It depends on Money on Chain's free-DOC redemption capacity and its gas-price cap. A redemption that spends less than the input reverts the batch.
 
 :::info[Initial launch]
 
 The app does not open USDRIF or USDT0 at launch. Their handlers are deployed, and the app shows the two stablecoins as "Coming soon". See [Initial launch: DOC only](/docs/getting-started/supported-assets#initial-launch-doc-only).
 
 :::
+
+The queue, the planned cost limits, and the list of 7, 14, or 28-day periods on this page are policy of the BitChill app and keeper. The `DcaManager` contract does not enforce them. BitChill's launch policy is to buy only DOC.
 
 ## What the cost includes
 
@@ -121,9 +123,9 @@ BitChill buys a DEX schedule only when the period is 7, 14, or 28 days. After th
 
 A schedule with any other period is never in a batch. It uses no capacity. This includes a period that you set by a direct call to the contract. You can change that schedule to 7, 14, or 28 days. If the schedule is not paused and can fund a purchase, BitChill then checks the limit again. The change counts as a new request, and your queue place is set by that change. If the schedule is paused or cannot fund a purchase, it becomes Inactive instead, and a later resume, deposit, top-up, or decrease that funds a purchase sets your place. The app does not warn about a new place. It warns about the period change only when the result is Waiting or Inactive.
 
-## A change on the contract
+## A change by a direct call
 
-The same rules apply in the app, in a block explorer, and in any other call to the contract. A change that takes the schedule over the limit makes the whole schedule wait.
+The contract does not enforce these rules, so a direct call or a block explorer can make any change that the contract allows. BitChill applies its policy to the result: a change that takes the schedule over the limit makes the whole schedule wait.
 
 ## A pause or a withdrawal
 
@@ -145,11 +147,11 @@ USDRIF can trade below one USDT0. That discount is a market price of its own.
 
 A larger batch does not create these two gaps. They can change. You can receive less rBTC than a reference-only estimate because of them. That result is not a breach of the acceptance level or the execution level. Those limits cover the pool fees on the path and the price move from the batch.
 
-## Funds stay withdrawable
+## Exits stay open
 
-The stablecoins of a waiting schedule stay in the schedule. The stablecoins of a schedule that is left out of a purchase also stay in the schedule. You can withdraw them. A wait or a missed purchase does not lock the funds.
+The stablecoins of a waiting schedule stay in the schedule. The same applies to a schedule that is left out of a purchase. A wait or a missed purchase does not block a withdrawal or a delete.
 
-You can also delete the schedule. A delete returns the remaining principal. See [Manage a schedule](/docs/user-guide/manage-schedules).
+The usual route and window conditions apply to these calls. See [Withdraw and delete](/docs/user-guide/manage-schedules#withdraw-and-delete).
 
 ## Read next
 

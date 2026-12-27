@@ -56,7 +56,7 @@ The token that a lending protocol gives for a deposit. For LayerBank it is the a
 
 ### Initial launch
 
-The first deployment configuration. It supports DOC only, on idle (index 0) and LayerBank (index 1). The USDRIF and USDT0 DEX handlers are deployed, and the app does not open them at launch.
+Six pairs are deployed: DOC, USDRIF, and USDT0, each idle and on LayerBank. At launch the app takes new schedules and deposits only in DOC. Direct contract calls can still create schedules for the other pairs.
 
 ### Active pair
 
@@ -64,15 +64,15 @@ A stablecoin and route that has a handler in the registry. `getHandler(token, ro
 
 ### Schedule pause
 
-A flag the owner of the schedule sets. It blocks purchases for that schedule.
+A flag that only the owner of the schedule sets. It blocks purchases for that schedule.
 
 ### Deposit pause
 
-An owner flag for one stablecoin and one route. It blocks new deposits for that pair.
+A flag that only the owner of `OperationsAdmin` sets, for one stablecoin and one route. It blocks schedule creation and `depositToken` for that pair. See [Pauses](/docs/resources/faq#pauses).
 
 ### Protected purchase window
 
-Five blocks opened by a swapper. During the window, selected edits, deletes, stablecoin withdrawals, and lending-share withdrawals are refused. An rBTC claim stays available.
+Five blocks opened by a swapper. During the window, selected edits, deletes, stablecoin withdrawals, and lending-share withdrawals are refused. An rBTC claim stays available. See [Protected purchase window](/docs/user-guide/manage-schedules#protected-purchase-window).
 
 ## Contracts
 

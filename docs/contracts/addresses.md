@@ -47,13 +47,14 @@ The Safe owns all eight contracts.
 
 ## Rootstock tokens
 
-A token address in this table is an existing Rootstock token. It is not a BitChill contract. The two LayerBank receipts belong to the USDRIF and USDT0 LayerBank handlers.
+A token address in this table is an existing Rootstock token. It is not a BitChill contract. The three LayerBank receipts belong to the three LayerBank handlers.
 
 | Token | Address |
 | --- | --- |
 | DOC | `0xe700691dA7b9851F2F35f8b8182c69c53CcaD9Db` |
 | USDRIF | `0x3A15461d8aE0F0Fb5Fa2629e9DA7D66A794a6e37` |
 | USDT0 | `0x779Ded0c9e1022225f8E0630b35a9b54bE713736` |
+| LayerBank DOC receipt (lRooDOC) | `0x3F04280C66314b78E9712A41BF8C1A214460cAa2` |
 | LayerBank USDRIF receipt | `0xc96fBD12bE56Dd565b258d243344bCf792A51128` |
 | LayerBank USDT0 receipt | `0x6bE7d4cfCe825b106aa88F6916A412c5af230Ec0` |
 

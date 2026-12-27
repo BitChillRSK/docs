@@ -103,7 +103,9 @@ The DEX handlers are deployed. The app does not open them at launch. See [Enabli
 
 ## Purchase path
 
-The swapper submits one or more due schedule ids for one stablecoin and one route. The manager reads the buyer and the gross amount from the schedule. The handler spends that gross stablecoin. The fee is a share of the measured rBTC output. The buyer is credited with buyer-net rBTC.
+The swapper submits one or more due schedule ids for one stablecoin and one route. The manager reads the buyer and the gross amount from the schedule and debits that amount. The handler spends the stablecoin that it retrieves. The fee is a share of the measured rBTC output. The buyer is credited with buyer-net rBTC.
+
+On a lending route, a user's shares can be worth less than the scheduled amount. The handler then lowers that row's weight to what the shares cover, and spends the stablecoin actually redeemed. The fee and each buyer's part use these funded weights. A row worth zero reverts the batch. See [How rBTC is split](/docs/user-guide/fees#how-rbtc-is-split).
 
 A batch carries a gross minimum output and the stablecoin input that the minimum was quoted for. The handler scales the minimum to the actual input and rounds up. If the measured gross output is below the scaled minimum, the purchase reverts. See [Purchase minimum](/docs/contracts/core-contracts#purchase-minimum).
 

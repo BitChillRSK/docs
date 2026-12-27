@@ -32,7 +32,7 @@ function withdrawAllAccumulatedRbtc(address[] calldata tokens, uint256[] calldat
 
 `withdrawAllAccumulatedRbtc` is the only rBTC claim call. Its two arrays are positional pairs of token and route. For one pair, pass one-element arrays. For several pairs, pass one entry for each pair. A pair with no handler or with a zero balance is skipped. Empty arrays or arrays of different length revert. The [integration notes](/docs/contracts/integration#claim-rbtc) give examples.
 
-`withdrawTokenAndInterest` and `topUpFromInterest` are for a lending route. An idle schedule reverts those calls. `topUpFromInterest` adds lending interest to one schedule's principal. It does not move tokens out. A delete returns principal and does not claim interest or rBTC. Read accrued interest with `getAccruedInterest`. These pages do not publish an interest figure.
+`withdrawTokenAndInterest` and `topUpFromInterest` are for a lending route. An idle schedule reverts those calls, and so does `getAccruedInterest` on an idle route. `withdrawAllAccumulatedInterest` does not revert for an idle or unassigned pair: it skips it. `topUpFromInterest` adds lending interest to one schedule's principal. It does not move tokens out. The new balance must pay for at least one more whole purchase than the old balance. A delete requests the remaining principal and does not claim interest or rBTC. The [payout can be lower](/docs/user-guide/manage-schedules#withdraw-and-delete) than the booked amount. Read accrued interest with `getAccruedInterest`. These pages do not publish an interest figure.
 
 A withdrawal amount of the maximum `uint256` value means the whole principal of that schedule.
 
@@ -58,7 +58,7 @@ function withdrawLendingShares(address token, uint256 routeIndex) external;
 
 **When it is blocked.**
 
-- During a protected window. A window opened in block `N` blocks the call from block `N` through block `N + 4`, inclusive. The call is available from block `N + 5`, unless another window extends the restriction.
+- During a protected window. A window opened in block `N` blocks the call from block `N` through block `N + 4`, inclusive. The call is possible from block `N + 5`, if no new window has opened. A swapper can open consecutive windows.
 - While the lending protocol blocks receipt-token transfers. On LayerBank, a paused reserve blocks the transfer and so blocks this call. A frozen reserve does not block it under the pinned implementation.
 
 **Reverts.**
@@ -132,7 +132,7 @@ The ABI type of `Batch` is `(uint64[],address,uint256,uint256,uint256)`. `quoted
 
 The manager reads the buyer and the gross purchase amount of each row from storage. It then calls the handler with `batchBuyRbtc(address[],uint64[],uint256[],uint256,uint256)` (selector `0x3f412b64`). Only the manager can call that handler function.
 
-The protected window lasts five blocks. During it, the contract refuses amount edits, period edits, pause edits, deletes, principal withdrawals, interest withdrawals, and lending-share withdrawals. An rBTC claim stays open. A deposit and a new schedule stay open. A window opened in block `N` blocks these calls from block `N` through block `N + 4`, inclusive. They are available again from block `N + 5`, unless another window extends the restriction.
+The protected window lasts five blocks. During it, the contract refuses amount edits, period edits, pause edits, deletes, principal withdrawals, interest withdrawals, and lending-share withdrawals. An rBTC claim stays open. A deposit, a new schedule, and an interest top-up stay open. A window opened in block `N` blocks these calls from block `N` through block `N + 4`, inclusive. They are possible again from block `N + 5`, if no new window has opened. A swapper can open the next window at once, so consecutive windows can keep the calls blocked. `revokeSwapper` removes a swapper. See [Protected purchase window](/docs/user-guide/manage-schedules#protected-purchase-window).
 
 ## Purchase minimum
 
@@ -249,7 +249,7 @@ function areDepositsPaused(address token, uint256 routeIndex) external view retu
 function isSwapper(address account) external view returns (bool);
 ```
 
-A route class is set once. A handler assignment is add-only. One handler address backs one pair. The [architecture page](/docs/contracts/architecture#operationsadmin) lists the checks of `assignHandler`. The V2 deployment registered route 1 as a lending route and assigned the six handlers. It did not register route 2. A deposit pause blocks new deposits for that pair. It does not block a purchase, an edit, a withdrawal, a delete, or an rBTC claim.
+A route class is set once. A handler assignment is add-only. One handler address backs one pair. The [architecture page](/docs/contracts/architecture#operationsadmin) lists the checks of `assignHandler`. The V2 deployment registered route 1 as a lending route and assigned the six handlers. It did not register route 2. Only the `OperationsAdmin` owner sets a deposit pause. It blocks `createDcaSchedule` and `depositToken` for that pair. It does not block a purchase, `topUpFromInterest`, an edit, a withdrawal, a delete, or an rBTC claim.
 
 ## Fee settings on a handler
 
@@ -264,7 +264,7 @@ function setFeeRateParams(uint256 minFeeRate, uint256 maxFeeRate, uint256 feePur
 function getFeeSettings() external view returns (FeeSettings memory);
 ```
 
-Rates are basis points. The maximum rate cannot be above 500. The weight is applied to the rBTC output. The purchase still spends the gross stablecoin amount. These pages do not publish a live rate. The [fees page](/docs/user-guide/fees#fee-formula) gives the formula and the rBTC split.
+Rates are basis points. The maximum rate cannot be above 500. The weight is applied to the rBTC output. The schedule is still debited the gross amount. These pages do not publish a live rate. The [fees page](/docs/user-guide/fees#fee-formula) gives the formula and the rBTC split.
 
 ## Validation that callers hit
 
@@ -273,7 +273,7 @@ Rates are basis points. The maximum rate cannot be above 500. The weight is appl
 - The period is a whole number of UTC days and meets the protocol minimum.
 - The schedule id exists for that token and belongs to the caller.
 - A delete index currently points at that id.
-- The first purchase is eligible on the creation UTC day once the swapper submits it. A later purchase becomes eligible at 00:00 UTC on the due day. Missed slots are skipped. There is no catch-up.
+- The first purchase has no due date. It sets the anchor to midnight UTC of the day it runs. A later purchase becomes eligible at 00:00 UTC on the due day. `setPurchasePeriod` keeps the anchor. Missed slots are skipped. There is no catch-up.
 - A purchase needs enough principal for one gross purchase.
 
 ## Source

@@ -26,7 +26,7 @@ function getDcaSchedule(address token, uint64 scheduleId) external view returns 
 
 `getDcaSchedules(user, token)` returns two arrays. `scheduleIds[i]` matches `schedules[i]`. Store the id. A later delete can change the list order.
 
-`cadenceAnchor` is a UTC midnight after the first purchase, or zero before it. It is not the purchase timestamp. The first purchase is eligible on the creation UTC day once the swapper submits it. A later purchase becomes eligible at 00:00 UTC on the due day. Missed slots are skipped. There is no catch-up.
+`cadenceAnchor` is a UTC midnight after the first purchase, or zero before it. It is not the purchase timestamp. The first purchase can run from the creation day on. The first successful purchase sets the anchor to midnight UTC of the day it runs. `setPurchasePeriod` keeps the anchor, so a schedule can become due at once. A later purchase becomes eligible at 00:00 UTC on the due day. Missed slots are skipped. There is no catch-up.
 
 ## Read buyer-net rBTC
 
@@ -56,7 +56,7 @@ function createDcaSchedule(
 
 Route indexes are 0 for idle and 1 for LayerBank. The registry has six pairs: DOC, USDRIF, and USDT0, each on both indexes. A create on a pair with no handler reverts. Index 2 is unused on this protocol. It is not registered, and the protocol never reuses it for another venue. A DOC create with index 2 reverts with `DcaManager__TokenNotAccepted`. `withdrawAllAccumulatedRbtc` and `withdrawAllAccumulatedInterest` skip a pair with no handler, including a pair with index 2. Use a pair from the [route table](/docs/getting-started/supported-assets#route-pairs). Sovryn and Tropykus are not routes of this protocol.
 
-At launch, the app and the BitChill swapper use only the two DOC pairs. The contracts do not enforce this limit: a direct call can create a USDRIF or USDT0 schedule. The BitChill swapper does not buy it at launch. The funds stay withdrawable. An integration must not offer these two stablecoins as working DCA schedules at launch.
+At launch, the app and the BitChill swapper use only the two DOC pairs. The contracts do not enforce this limit: a direct call can create a USDRIF or USDT0 schedule. The BitChill swapper does not buy it at launch. The exit calls remain available, under the same route and window conditions. An integration must not offer these two stablecoins as working DCA schedules at launch.
 
 Take the active pairs from the deployment, not from a fixed list. Read the handler with `getHandler(token, routeIndex)` on the registry. A zero address means that pair has no handler. An assigned handler does not show that BitChill buys that pair. A later reviewed configuration can assign a new pair on the same registry. An integration that reads the registry needs no code change for it. Do not map index 2 to any venue.
 
@@ -139,7 +139,7 @@ The order of logs inside one transaction matters when an indexer keeps the last 
 | A purchase | The manager emits `DcaManager__TokenBalanceUpdated` for each row. Then the handler buys and emits its purchase events. |
 | `withdrawLendingShares` | The manager emits `DcaManager__TokenBalanceUpdated(token, scheduleId, 0)` for each funded schedule on the route. It emits none for a schedule that is already at zero. Then the handler emits `LendingHandler__UserSharesUpdated(user, previous, finalBook)`, then `LendingHandler__SharesWithdrawn(user, receiptToken, shares)`. |
 
-A token or a lending market can call back during a handler call. If that callback runs a purchase, the purchase logs its balance event after the balance event of the user call. The last `DcaManager__TokenBalanceUpdated` of a schedule in a transaction is therefore its stored balance. Do not assume that a manager balance event comes after the handler events of the same call.
+The purchase calls share the reentrancy guard of the user calls. A callback during a user call cannot run a purchase. The last `DcaManager__TokenBalanceUpdated` of a schedule in a transaction is its stored balance.
 
 ### Lending-share withdrawal
 
@@ -194,13 +194,13 @@ The second argument of `PurchaseRbtc__BelowSwapperMinimum` is the minimum after 
 
 ## Exit rules for a client
 
-A schedule pause blocks purchases for that schedule. A deposit pause blocks new deposits for one token and one route. Neither pause blocks a withdrawal, a delete, an rBTC claim, or an edit.
+A schedule pause blocks purchases for that schedule. A deposit pause blocks schedule creation and `depositToken` for one token and one route. Neither pause blocks an eligible `topUpFromInterest`, an edit, a withdrawal, a delete, or an rBTC claim.
 
-The protected window can block an edit, a delete, a principal withdrawal, an interest withdrawal, and a lending-share withdrawal for five blocks. A window opened in block `N` blocks these calls through block `N + 4`. They are available from block `N + 5`. It does not block an rBTC claim.
+The protected window blocks the schedule edits, a delete, both principal withdrawal calls, a bulk interest withdrawal, and a lending-share withdrawal. A window opened in block `N` blocks these calls through block `N + 4`. They are possible from block `N + 5`, if no new window has opened. A swapper can open consecutive windows. See [Protected purchase window](/docs/user-guide/manage-schedules#protected-purchase-window). An rBTC claim stays available.
 
 A lending-share withdrawal is a fallback for a lending route that cannot pay stablecoin. It transfers receipt tokens and no stablecoin. A client does not use it as an ordinary exit, and the BitChill front end keeps it disabled unless a lending protocol failure makes the stablecoin withdrawal impossible. See [Withdraw lending shares](/docs/contracts/core-contracts#withdraw-lending-shares).
 
-A delete returns principal. It does not claim interest, and it does not claim rBTC.
+A delete closes the schedule and requests the remaining principal. It does not claim interest or rBTC. A client must not show the booked amount as a guaranteed payout. See [Withdraw and delete](/docs/user-guide/manage-schedules#withdraw-and-delete).
 
 Keep the exit calls available when your stored copy is missing or stale. Website data must not be required for a withdrawal, a delete, or an rBTC claim.
 

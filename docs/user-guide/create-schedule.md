@@ -54,7 +54,7 @@ The new id is the next decimal counter value. The first id is 1. You keep the id
 
 ## Cadence anchor
 
-A new schedule has a cadence anchor of zero. The anchor is not the creation time, and it is not the purchase time. The first purchase is eligible on the creation UTC day once the swapper submits it. That purchase sets the anchor to the UTC midnight of that day. A later purchase becomes eligible at 00:00 UTC on the due day. Missed slots are skipped. There is no catch-up. The contract does not promise a minute.
+A new schedule has a cadence anchor of zero. The anchor is not the creation time, and it is not the purchase time. The first purchase can run from the creation day on, when the swapper submits it. The first successful purchase sets the anchor to midnight UTC of the day it runs. A later purchase becomes eligible at 00:00 UTC on the due day. Missed slots are skipped. There is no catch-up. The contract does not promise a minute.
 
 ## After creation
 

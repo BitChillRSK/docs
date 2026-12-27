@@ -12,7 +12,7 @@ The V2 contracts that run this schedule are [deployed on Rootstock mainnet](/doc
 
 A schedule stores these facts:
 
-- The stablecoin. The protocol implements DOC, USDRIF, and USDT0. The initial launch enables DOC only.
+- The stablecoin. The protocol implements DOC, USDRIF, and USDT0. At launch the app takes new schedules and deposits only in DOC.
 - The route: idle or LayerBank. At the initial launch, DOC has both routes.
 - The deposit, which is principal the schedule can still spend or withdraw.
 - The purchase amount, in that stablecoin. This amount is the gross cost of one purchase.
@@ -25,14 +25,16 @@ The schedule id is a decimal number. You use that id together with the stablecoi
 
 The cadence is a grid of UTC midnights. The cadence anchor is the UTC midnight of the newest consumed slot. The anchor is zero before the first purchase. The anchor is not the time of the purchase transaction.
 
-The first purchase is eligible on the creation UTC day once the swapper submits it. When it succeeds, it sets the anchor to the UTC midnight of that day. A later purchase becomes eligible at 00:00 UTC on the due day. The contract does not reserve a minute inside that day. If several due days pass before a purchase succeeds, the purchase consumes the newest due slot and skips the missed slots. There is no catch-up.
+The first purchase has no due date. It can run from the creation day on, when the swapper submits it. The first successful purchase sets the anchor to midnight UTC of the day it runs. A later purchase becomes eligible at 00:00 UTC on the due day. The contract does not reserve a minute inside that day. If several due days pass before a purchase succeeds, the purchase consumes the newest due slot and skips the missed slots. There is no catch-up.
+
+A change of the period keeps the anchor. The next due day is the anchor plus the new period, so a shorter period can make a schedule due at once.
 
 A due day is not a completed purchase. The swapper must submit the transaction. The schedule must have enough principal for one purchase. A schedule pause blocks that purchase. Liquidity, a price check, and a successful transaction are also required. The swapper can also leave a due purchase for a later run, for example when its quote fails, when Money on Chain cannot redeem the DOC amount yet, or when a USDRIF or USDT0 schedule waits or is left out under the [DEX purchase rules](/docs/user-guide/purchase-limits). If it waits past the next due day, the later purchase consumes only the newest due slot.
 
 ## One purchase
 
 1. The swapper names the stablecoin, the route, and the schedule id.
-2. The schedule spends the gross purchase amount in stablecoin.
+2. The schedule is debited the gross purchase amount in stablecoin.
 3. The purchase venue receives that stablecoin. DOC purchases redeem through Money on Chain. In the protocol, USDRIF and USDT0 purchases swap through Uniswap V3. The app does not open those two stablecoins at launch.
 4. The purchase fee is a share of the measured rBTC output. The fee is not taken from the stablecoin before the purchase.
 5. The handler credits you with the buyer-net rBTC.

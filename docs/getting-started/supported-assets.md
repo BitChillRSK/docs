@@ -6,13 +6,13 @@ sidebar_position: 2
 
 BitChill is built for Rootstock. The V2 contracts are [deployed on Rootstock mainnet](/docs/contracts/addresses).
 
-These pages separate two things. The protocol implements three stablecoins and three route kinds. The initial launch enables a subset of them. A table that names a pair says which of the two it describes.
+These pages separate two things. The protocol implements three stablecoins and three route kinds. Six pairs are deployed: DOC, USDRIF, and USDT0, each idle and on LayerBank. At launch the app takes new schedules and deposits only in DOC. A table that names a pair says which of the two it describes.
 
 ## Initial launch: DOC only
 
 :::info[Initial launch]
 
-The initial launch supports DOC only, on the idle route (index 0) and the LayerBank route (index 1). The USDRIF and USDT0 DEX handlers are deployed. The app does not open them at launch: it shows them as "Coming soon", and it does not accept new strategies or deposits in them. A reviewed configuration can enable them when Rootstock DEX liquidity is deep enough for the execution-quality rules.
+The initial launch supports DOC only, on the idle route (index 0) and the LayerBank route (index 1). The USDRIF and USDT0 DEX handlers are deployed. The app does not open them at launch: it shows them as "Coming soon", and it does not accept new strategies or deposits in them. Direct contract calls can still create schedules for those pairs. A reviewed configuration can enable them when Rootstock DEX liquidity is deep enough for the execution-quality rules.
 
 :::
 
@@ -117,10 +117,11 @@ An earlier BitChill deployment, V1, used Sovryn and Tropykus routes. Positions i
 
 ## Receipt tokens named for Rootstock
 
-These addresses are existing Rootstock tokens. They are not BitChill contracts. They are the LayerBank receipt tokens of the USDRIF and USDT0 LayerBank handlers. A lending-share withdrawal would transfer this kind of token to the caller. See [Withdraw lending shares](/docs/contracts/core-contracts#withdraw-lending-shares).
+These addresses are existing Rootstock tokens. They are not BitChill contracts. They are the LayerBank receipt tokens of the three LayerBank handlers. A lending-share withdrawal would transfer this kind of token to the caller. See [Withdraw lending shares](/docs/contracts/core-contracts#withdraw-lending-shares).
 
 | Token | Address |
 | --- | --- |
+| LayerBank DOC receipt (lRooDOC) | `0x3F04280C66314b78E9712A41BF8C1A214460cAa2` |
 | LayerBank USDRIF receipt | `0xc96fBD12bE56Dd565b258d243344bCf792A51128` |
 | LayerBank USDT0 receipt | `0x6bE7d4cfCe825b106aa88F6916A412c5af230Ec0` |
 
@@ -137,7 +138,7 @@ Ways to obtain rBTC include the Rootstock PowPeg, a cross-chain service that sup
 DOC is the Money on Chain dollar token. You can mint it or swap for it on Rootstock. USDRIF is the RIF dollar token. USDT0 is the Rootstock token named above. This protocol does not issue these stablecoins. At the initial launch, a schedule uses DOC.
 
 - Money on Chain: [moneyonchain.com](https://moneyonchain.com/)
-- RIF on Chain: [rif.moneyonchain.com](https://rif.moneyonchain.com/)
+- RIF on Chain: [rifonchain.com](https://rifonchain.com/)
 
 ## Read next
 

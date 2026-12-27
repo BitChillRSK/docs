@@ -4,7 +4,7 @@ sidebar_position: 6
 
 # Fees
 
-The purchase fee is taken in rBTC from the swap output. You spend the gross stablecoin amount. The purchase venue receives that stablecoin. You receive the buyer-net rBTC.
+The purchase fee is taken in rBTC from the swap output. Your schedule is debited the gross stablecoin amount. The handler sends the stablecoin to the purchase venue. A [lending shortfall](#how-rbtc-is-split) can lower what it spends. You receive the buyer-net rBTC.
 
 The fee is not taken from the stablecoin before the purchase.
 
@@ -57,14 +57,14 @@ The bound is in the token's base units. A handler for a 6-decimal stablecoin nee
 
 ## How rBTC is split
 
-For a batch, each purchase keeps its own weight. The handler measures the gross rBTC output `Q` once for the batch. `G` is the sum of the gross purchase amounts of the rows. `F` is the sum of their fee weights.
+For a batch, each purchase keeps its own weight. The handler measures the gross rBTC output `Q` once for the batch. `xᵢ` is the funded weight of row `i`: the gross purchase amount, or less on a lending route as described below. `G` is the sum of these weights. `F` is the sum of their fee weights.
 
 | Recipient | Credit |
 | --- | --- |
 | Buyer of row `i` | `floor(Q × (xᵢ − feeᵢ) / G)` |
 | Fee collector | `floor(Q × F / G)` |
 
-On a lending route, a row whose user shares cannot cover the full amount spends the share value that is left. That smaller value is then the row's `xᵢ` for its fee weight and its split, so no other buyer funds the shortfall. A row with no share value reverts the batch.
+The manager always debits the scheduled gross amount. On a lending route, a row whose user shares cannot cover the full amount gets a smaller weight: the value that the shares cover. That value is the row's `xᵢ` for its fee weight and its split, so no other buyer funds the shortfall. The handler spends the stablecoin actually redeemed. A row worth zero reverts the batch.
 
 The collector's share and each buyer's share are floored. Small dust can remain uncredited. The buyer-net amount is the buyer's floored share. The same split applies to every venue: Money on Chain at the initial launch, and Uniswap V3 on a DEX handler.
 
@@ -74,7 +74,7 @@ The collector later withdraws that rBTC through the accumulated-rBTC path. The [
 
 You pay Rootstock gas for a transaction you send. The swapper sends the purchase transaction. A lending venue or a pool can have its own cost. That cost is separate from this purchase-fee weight.
 
-A deposit, a principal withdrawal, a delete, a schedule edit, an rBTC claim, and an interest withdrawal do not apply this purchase-fee weight. A delete still returns only principal.
+A deposit, a principal withdrawal, a delete, a schedule edit, an rBTC claim, and an interest withdrawal do not apply this purchase-fee weight. A delete requests only principal.
 
 ## Read next
 

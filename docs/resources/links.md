@@ -26,8 +26,8 @@ The audit status is on the [audit page](/docs/security/audits). The reports are 
 
 | Report | Covers |
 | --- | --- |
-| [Zealynx Security, 21 December 2026](https://github.com/BitChillRSK/dca-contracts/blob/69c9fec32a22217a1d17631c3a748685d6afc14f/audits/independent/2026-12-21-Zealynx-Security.pdf) | The V2 contracts |
-| [Kann Audits, 2 December 2026](https://github.com/BitChillRSK/dca-contracts/blob/d518620f925674c9265e13ff266d27431e3cb522/audits/independent/2026-12-02-Kann-Audits.pdf) | The V2 contracts |
+| [Zealynx Security, 21 December 2026](https://github.com/BitChillRSK/dca-contracts/blob/69c9fec32a22217a1d17631c3a748685d6afc14f/audits/independent/2026-12-21-Zealynx-Security.pdf) | V2 contracts at `6e9a92f` |
+| [Kann Audits, 2 December 2026](https://github.com/BitChillRSK/dca-contracts/blob/d518620f925674c9265e13ff266d27431e3cb522/audits/independent/2026-12-02-Kann-Audits.pdf) | V2 contracts at `c53ca0e9`, fixes through `8cf01e68` |
 | [Ivan Fitro, 29 April 2025](https://github.com/BitChillRSK/dca-contracts/blob/d518620f925674c9265e13ff266d27431e3cb522/audits/v1/2025-04-29-Ivan-Fitro.pdf) | The V1 protocol |
 | [Ivan Fitro, 2 June 2025](https://github.com/BitChillRSK/dca-contracts/blob/d518620f925674c9265e13ff266d27431e3cb522/audits/v1/2025-06-02-Ivan-Fitro.pdf) | The V1 protocol |
 
@@ -53,7 +53,7 @@ A PowPeg transfer is not a cost-free 1:1 conversion. Backing and an exchange pri
 | Venue | Role here |
 | --- | --- |
 | Money on Chain | DOC purchases, and the DOC stablecoin. [moneyonchain.com](https://moneyonchain.com/) |
-| RIF on Chain | USDRIF. [rif.moneyonchain.com](https://rif.moneyonchain.com/) |
+| RIF on Chain | USDRIF. [rifonchain.com](https://rifonchain.com/) |
 | Uniswap | USDRIF and USDT0 purchases through the DEX handlers. The app does not open them at launch. [uniswap.org](https://uniswap.org/) |
 | LayerBank | Lending route. DOC at the initial launch. [app.layerbank.finance](https://app.layerbank.finance/bank?chain=rootstock&network=rootstock) |
 
@@ -65,7 +65,7 @@ The initial launch supports DOC only, on idle and LayerBank. Sovryn and Tropykus
 | --- | --- |
 | Rabby | [rabby.io](https://rabby.io/) |
 | MetaMask | [metamask.io](https://metamask.io/) |
-| Defiant | [defiantapp.tech](https://defiantapp.tech/) |
+| Defiant | [helpdesk.rootstock.io](https://helpdesk.rootstock.io/solutions/defiant.html) |
 | Ledger | [ledger.com](https://www.ledger.com/) |
 
 You can add chain ID 30 from [Chainlist](https://chainlist.org/?search=rootstock) or with these values:

@@ -54,7 +54,7 @@ V1 and V2 are separate. Funds in V1 stay in V1. They do not move to V2 by themse
 
 ### How often can a purchase run?
 
-The cadence is a whole number of UTC days, measured from the cadence anchor. The anchor is a UTC midnight, or zero before the first purchase. It is not the purchase time. The first purchase is eligible on the creation UTC day once the swapper submits it. A later purchase becomes eligible at 00:00 UTC on the due day. There is no guaranteed minute. Missed slots are skipped. There is no catch-up.
+The cadence is a whole number of UTC days, measured from the cadence anchor. The anchor is a UTC midnight, or zero before the first purchase. It is not the purchase time. The first purchase can run from the creation day on, when the swapper submits it. The first successful purchase sets the anchor to midnight UTC of the day it runs. A change of the period [keeps the anchor](/docs/getting-started/how-dca-works#cadence). A later purchase becomes eligible at 00:00 UTC on the due day. There is no guaranteed minute. Missed slots are skipped. There is no catch-up.
 
 The deployment configuration uses a minimum of 7 days. The owner can change the minimum. The contract does not allow a minimum below one UTC day.
 
@@ -78,8 +78,8 @@ A schedule is what the app calls a strategy. There are two different pauses.
 
 | Pause | Who can set it | What it stops |
 | --- | --- | --- |
-| Schedule pause | Only you, the owner of the schedule | Purchases for that one schedule |
-| Deposit pause | Only the contract owner, the [BitChill Safe](/docs/contracts/addresses#roles) | New schedules and new deposits for one stablecoin and route |
+| Schedule pause | Only the owner of the schedule (you) | Purchases for that one schedule |
+| Deposit pause | Only the owner of `OperationsAdmin`, the [BitChill Safe](/docs/contracts/addresses#roles) | New schedules and deposits (`depositToken`) for one stablecoin and route |
 
 ### What does a schedule pause do?
 
@@ -94,11 +94,22 @@ You resume the schedule when you want purchases again. Missed purchases are not 
 
 It blocks new schedules and new deposits for one stablecoin and one route. It does not pause existing schedules: their purchases can continue. Their funds stay on their route, and interest on the LayerBank route continues to accrue.
 
-### What can I still do during a pause?
+### What can I still do during a pause or a window?
 
-Neither pause blocks a withdrawal, a delete, or an rBTC claim. You can also still edit your schedule.
+| Action | Schedule pause | Deposit pause | Protected window |
+| --- | --- | --- | --- |
+| Create a schedule | Open | Blocked | Open |
+| Deposit | Open | Blocked | Open |
+| Top up from interest | Open | Open | Open |
+| Purchases | Blocked for that schedule | Open | Open |
+| Edit a schedule | Open | Open | Blocked |
+| Withdraw principal (both calls) or delete | Open | Open | Blocked |
+| Withdraw interest in bulk, or lending shares | Open | Open | Blocked |
+| Claim rBTC | Open | Open | Open |
 
-One short exception applies, with or without a pause. A swapper can open a protected purchase window of five blocks. During the window, the contract refuses a delete, a withdrawal of stablecoin or interest, a lending-share withdrawal, and an edit of the amount, the cadence, or the schedule pause. These calls work again after the window. An rBTC claim stays open. Website data never blocks your exit.
+"Open" means that this pause or window does not block the action. The other conditions of the call still apply. A top-up needs a LayerBank route and [enough interest](/docs/user-guide/earning-yield#what-you-can-do-with-interest).
+
+The [protected purchase window](/docs/user-guide/manage-schedules#protected-purchase-window) is separate from both pauses. While it is open, the contract refuses a delete, a withdrawal of stablecoin or interest, a lending-share withdrawal, and an edit of the amount, the cadence, or the schedule pause. One window lasts five blocks, but a swapper can open another as soon as it ends. An rBTC claim stays open. Website data never blocks your exit.
 
 ### Can a withdrawal from the LayerBank route fail?
 
@@ -106,9 +117,9 @@ Yes. This is not a BitChill pause. A stablecoin withdrawal from the LayerBank ro
 
 ## Funds and delete
 
-### What does delete return?
+### What does a delete do?
 
-A delete returns principal. It does not claim interest. It does not claim accumulated rBTC.
+It closes the schedule and requests the remaining principal. The payout can be lower than the booked amount. It does not claim interest or accumulated rBTC. See [Withdraw and delete](/docs/user-guide/manage-schedules#withdraw-and-delete).
 
 ### What if a lending route cannot pay stablecoin?
 
@@ -118,7 +129,7 @@ A lending route depends on LayerBank. If a withdrawal of stablecoin from that ro
 
 ### How is the fee charged?
 
-You spend the gross stablecoin amount. The venue receives that stablecoin. The fee is taken in rBTC from the swap output. You receive the buyer-net rBTC. The fee is not taken from the stablecoin before the purchase.
+Your schedule is debited the gross stablecoin amount. The handler sends the stablecoin to the venue. The fee is taken in rBTC from the swap output. You receive the buyer-net rBTC. The fee is not taken from the stablecoin before the purchase.
 
 The owner configures the fee. These pages do not state a live percentage. The screen shows the gross cost and the buyer-net rBTC. The screen does not show an exact fee row.
 
