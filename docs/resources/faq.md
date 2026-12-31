@@ -26,7 +26,7 @@ Yes. The protocol implements three stablecoins:
 | USDRIF | 18 | Uniswap V3 | Coming soon |
 | USDT0 | 6 | Uniswap V3 | Coming soon |
 
-The USDRIF and USDT0 DEX handlers are deployed. The app does not open them at launch: it shows them as "Coming soon", and it does not accept new strategies or deposits in them. The route table is on the [supported tokens page](/docs/getting-started/supported-assets#route-pairs).
+The USDRIF and USDT0 DEX handlers are deployed. The app does not open them at launch: it shows them as "Coming soon", and it does not accept new schedules or deposits in them. The route table is on the [supported tokens page](/docs/getting-started/supported-assets#route-pairs).
 
 ### Why does the initial launch support DOC only?
 
@@ -74,7 +74,7 @@ Yes, up to the cap for that stablecoin. The deployment configuration uses a cap 
 
 ## Pauses
 
-A schedule is what the app calls a strategy. There are two different pauses.
+There are two different pauses.
 
 | Pause | Who can set it | What it stops |
 | --- | --- | --- |

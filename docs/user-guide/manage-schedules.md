@@ -4,7 +4,7 @@ sidebar_position: 3
 
 # Manage a schedule
 
-You manage a schedule with the stablecoin and the decimal schedule id. The app calls a schedule a strategy.
+You manage a schedule with the stablecoin and the decimal schedule id.
 
 ## Actions
 
