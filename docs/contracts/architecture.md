@@ -73,8 +73,8 @@ The protocol source has these production handler contracts:
 | --- | --- | --- | --- | --- | --- |
 | `IdleDocHandlerMoc` | DOC | 0 | Idle | Money on Chain | Used |
 | `LayerBankDocHandlerMoc` | DOC | 1 | LayerBank lending | Money on Chain | Used |
-| `IdleHandlerDex` | USDRIF, USDT0 (one deployment each) | 0 | Idle | Uniswap V3 | Yes |
-| `LayerBankHandlerDex` | USDRIF, USDT0 (one deployment each) | 1 | LayerBank lending | Uniswap V3 | Yes |
+| `IdleHandlerDex` | USDRIF, USDT0 (one deployment each) | 0 | Idle | Uniswap V3 | Used |
+| `LayerBankHandlerDex` | USDRIF, USDT0 (one deployment each) | 1 | LayerBank lending | Uniswap V3 | Used |
 
 See [USDRIF and USDT0 purchases](/docs/getting-started/supported-assets#usdrif-and-usdt0-purchases). Sovryn and Tropykus are not handler routes in this protocol. The source keeps a test-only Sovryn adapter in `src/sovryn-legacy` and a test-only Tropykus adapter in `src/tropykus-legacy`. Both are outside the deployment and the audit scope. Only local and fork test lanes build them, and no production deployment uses them. The deploy scripts reject Sovryn on a live network and register no route 2. An idle handler does not lend. See [Not at launch](/docs/getting-started/supported-assets#not-at-launch).
 

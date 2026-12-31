@@ -32,7 +32,7 @@ The route table is on the [supported tokens page](/docs/getting-started/supporte
 
 The three stablecoins buy rBTC in different places. DOC is redeemed at Money on Chain at its oracle price, less Money on Chain's commission. USDT0 is swapped in one Uniswap V3 pool. USDRIF is swapped in two, through USDT0. A swap pays pool fees, takes the pool's market price, and moves that price. The [pricing section](/docs/user-guide/purchase-limits#why-each-stablecoin-buys-a-different-amount-of-rbtc) has the detail.
 
-### Can a USDRIF or USDT0 schedule have to wait?
+### Can a USDRIF or USDT0 schedule wait in a queue?
 
 Yes. BitChill accepts a new USDRIF or USDT0 schedule only when the pools can take its purchases within the published cost limit. Otherwise it waits in a queue, and there is no set waiting time. You can withdraw the funds while it waits. See [DEX purchase rules](/docs/user-guide/purchase-limits#accepted-schedules-and-the-queue). DOC schedules do not use this queue.
 

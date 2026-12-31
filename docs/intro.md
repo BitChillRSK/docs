@@ -48,7 +48,7 @@ A purchase has no guaranteed minute. A missed cadence slot is skipped. There is 
 
 :::info[Initial launch]
 
-The initial launch supports DOC, USDRIF, and USDT0, each on the idle route (index 0) and the LayerBank route (index 1). A DOC purchase redeems at Money on Chain. A USDRIF or USDT0 purchase swaps on Uniswap V3, and the [DEX purchase rules](/docs/user-guide/purchase-limits) apply to it. A new USDRIF or USDT0 schedule can have to wait when the pools cannot take it within the published cost limit.
+The initial launch supports DOC, USDRIF, and USDT0, each on the idle route (index 0) and the LayerBank route (index 1). A DOC purchase redeems at Money on Chain. A USDRIF or USDT0 purchase swaps on Uniswap V3, and the [DEX purchase rules](/docs/user-guide/purchase-limits) apply to it. A new USDRIF or USDT0 schedule may have to wait when the pools cannot take it within the published cost limit.
 
 :::
 

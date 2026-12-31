@@ -12,7 +12,7 @@ These pages separate what V2 deploys from what the app opens. V2 deploys six pai
 
 :::info[Initial launch]
 
-The initial launch supports all three stablecoins, each on the idle route (index 0) and the LayerBank route (index 1). A DOC purchase redeems at Money on Chain. A USDRIF or USDT0 purchase swaps on Uniswap V3. The [DEX purchase rules](/docs/user-guide/purchase-limits) apply to the two swapped stablecoins: a new schedule can have to wait when the pools cannot take it within the published cost limit.
+The initial launch supports all three stablecoins, each on the idle route (index 0) and the LayerBank route (index 1). A DOC purchase redeems at Money on Chain. A USDRIF or USDT0 purchase swaps on Uniswap V3. The [DEX purchase rules](/docs/user-guide/purchase-limits) apply to the two swapped stablecoins: a new schedule may have to wait when the pools cannot take it within the published cost limit.
 
 :::
 

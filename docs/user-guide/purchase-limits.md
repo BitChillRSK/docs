@@ -151,7 +151,7 @@ Money on Chain redeems DOC for rBTC at the BTC price of its oracle. It takes its
 
 The acceptance level (0.50%) and the execution level (0.75%) do not include two market prices.
 
-The Bitcoin pool can price rBTC above the Money on Chain reference. A very small swap can then return less rBTC than that reference, even without the pool fee.
+The Bitcoin pool can price rBTC above the Money on Chain reference. A very small swap can then return less rBTC than that reference, even before the pool fee.
 
 USDRIF can trade below one USDT0. That discount is a market price of its own.
 
@@ -165,7 +165,7 @@ A swap moves the pool price against itself. How far depends on the liquidity in 
 
 Two more checks compare a swap with the Money on Chain oracle price. They guard against a broken or manipulated pool. They are not a price standard.
 
-- Before the send, the BitChill swapper leaves out a group of purchases whose quote is more than 2% (200 basis points) below the amount that the oracle price implies.
+- Before the send, the BitChill swapper leaves out a group of purchases whose quote is more than 2% (200 basis points) below the amount that the oracle price implies. That is today's server setting. The check counts the pool premium and the USDRIF discount, so a much wider discount can leave USDRIF purchases out.
 - On chain, the swap does not complete if it would return less than the handler's [oracle floor](/docs/contracts/core-contracts#dex-handler-settings). The floor is 97% of the oracle-implied amount today.
 
 ### The order in a weekly batch
@@ -177,7 +177,7 @@ The purchases of one batch transaction trade in this order:
 3. USDT0 on LayerBank
 4. USDT0 with no lending
 
-All four trade in the USDT0/WRBTC pool. An earlier group gets the price before the later groups move it. USDRIF goes first because it pays one more pool fee, so it has less room under the limits. Within each stablecoin, LayerBank goes before no lending. The difference depends on the amounts and can be zero. If gas limits split a run into several transactions, this order applies inside each transaction. It does not order the transactions.
+All four trade in the USDT0/WRBTC pool. An earlier group gets the price before the later groups move it. USDRIF goes first because it pays one more pool fee, so it has less room under the limits. Within each stablecoin, LayerBank goes before no lending. LayerBank purchases can get the better price when the no-lending purchases of the same stablecoin are in the same batch. The gain depends on the amounts and can be zero. If gas limits split a run into several transactions, this order applies inside each transaction. It does not order the transactions.
 
 ### A snapshot: 31 December 2026
 
@@ -193,10 +193,12 @@ The DOC figure is 100 divided by the oracle price (50,888.70), less the 0.15% co
 
 At that block:
 
-- The pool priced BTC about 0.06% above the oracle.
+- The USDT0/WRBTC pool priced BTC about 0.06% above the oracle.
 - USDRIF traded about 0.48% below USDT0.
 - A batch of 1,000 tokens had a price impact of about 0.20%.
-- The largest batch within the 0.50% acceptance level was about 1,000 USDT0 alone, or about 750 USDRIF alone. The two stablecoins share the pool, so a mixed batch has to fit both into the same room.
+- The largest single group within the 0.50% acceptance level was about 1,000 USDT0, or about 750 USDRIF. All four DEX groups share the USDT0/WRBTC pool, and a later group also pays for the price move of the groups before it. A batch spread over several groups therefore fits less than these figures, not more.
+
+The acceptance check in the app uses recent pool measurements, not this block, so its room can be smaller.
 
 ## Exits stay open
 

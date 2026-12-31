@@ -8,7 +8,7 @@ A schedule spends one stablecoin on one route and buys rBTC on a UTC-day cadence
 
 A schedule uses DOC, USDRIF, or USDT0, on the idle route (index 0) or the LayerBank route (index 1). See [Initial launch](/docs/getting-started/supported-assets#initial-launch).
 
-For USDRIF or USDT0, choose a period of 7, 14, or 28 days: BitChill does not buy other periods. A new schedule can also have to wait for room in the pools. The app tells you before you sign. See [DEX purchase rules](/docs/user-guide/purchase-limits).
+For USDRIF or USDT0, choose a period of 7, 14, or 28 days: BitChill does not buy other periods. A new schedule may also have to wait for room in the pools. The app tells you before you sign. See [DEX purchase rules](/docs/user-guide/purchase-limits).
 
 ## Call
 
