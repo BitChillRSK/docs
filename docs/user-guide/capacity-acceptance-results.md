@@ -108,7 +108,7 @@ The totals are the full test suites of each service, not only the tests on this 
 
 ## Notes on some cases
 
-- Case 11: data-api alone decides the states, the make-up runs and the queue. The keeper sends a row only when it is accepted and its reserved or make-up run is the current one. A first purchase has one more limit: it is sent only on the UTC day of its run and before 23:00 UTC, so a reserved first purchase can still be left out. Cases 4, 5, 12 and 14 test the keeper side.
+- Case 11: data-api alone decides the states, the make-up runs and the queue. The keeper sends a row only when it is accepted and its reserved or make-up run is the current one. A first purchase has one more limit: it is sent only on the UTC day of its run and before 23:00 UTC, so a reserved first purchase can still be left out. Cases 4, 5, 6, 12 and 14 test the keeper side.
 - Case 13: the tests use a 14-day purchase as the example. In the test of a run with no make-up room, a 28-day schedule takes the room. None of the three tests misses a 28-day purchase.
 - The group order is also checked by one shared list of examples that data-api and the keeper both test.
 - For the minimum amount of rBTC, the tests use a model of the exchange that rejects a fill below the signed minimum. They do not run the exchange contract.
