@@ -23,6 +23,7 @@ const sidebars = {
         'user-guide/earning-yield',
         'user-guide/fees',
         'user-guide/purchase-limits',
+        'user-guide/capacity-acceptance-results',
       ],
     },
     {

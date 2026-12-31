@@ -155,6 +155,7 @@ The usual route and window conditions apply to these calls. See [Withdraw and de
 
 ## Read next
 
+- [Capacity controls: acceptance results](/docs/user-guide/capacity-acceptance-results)
 - [Supported tokens and routes](/docs/getting-started/supported-assets)
 - [Manage a schedule](/docs/user-guide/manage-schedules)
 - [Fees](/docs/user-guide/fees)
