@@ -12,7 +12,7 @@ These pages separate what V2 deploys from what the app opens. V2 deploys six pai
 
 :::info[Initial launch]
 
-The initial launch supports DOC only, on the idle route (index 0) and the LayerBank route (index 1). The USDRIF and USDT0 DEX handlers are deployed. The app does not open them at launch: it shows them as "Coming soon", and it does not accept new strategies or deposits in them. Direct contract calls can still create schedules for those pairs. A reviewed configuration can enable them when Rootstock DEX liquidity is deep enough for the execution-quality rules.
+The initial launch supports DOC only, on the idle route (index 0) and the LayerBank route (index 1). The USDRIF and USDT0 DEX handlers are deployed. The app does not open them at launch: it shows them as "Coming soon", and it does not accept new schedules or deposits in them. Direct contract calls can still create schedules for those pairs. A reviewed configuration can enable them when Rootstock DEX liquidity is deep enough for the execution-quality rules.
 
 :::
 
@@ -103,7 +103,7 @@ When liquidity is deep enough, a reviewed configuration can enable a DEX token. 
 
 ### USDRIF and USDT0
 
-The DEX handlers for USDRIF and USDT0 are deployed. The app does not accept new strategies or deposits in these stablecoins at launch, and the BitChill swapper does not buy them. See [Enabling USDRIF and USDT0](#enabling-usdrif-and-usdt0).
+The DEX handlers for USDRIF and USDT0 are deployed. The app does not accept new schedules or deposits in these stablecoins at launch, and the BitChill swapper does not buy them. See [Enabling USDRIF and USDT0](#enabling-usdrif-and-usdt0).
 
 ### Sovryn and Tropykus
 

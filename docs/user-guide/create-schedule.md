@@ -4,7 +4,7 @@ sidebar_position: 2
 
 # Create a schedule
 
-A schedule spends one stablecoin on one route and buys rBTC on a UTC-day cadence. The app calls a schedule a strategy.
+A schedule spends one stablecoin on one route and buys rBTC on a UTC-day cadence.
 
 At the initial launch, a schedule uses DOC on the idle route (index 0) or the LayerBank route (index 1). The protocol also implements USDRIF and USDT0, which the app does not open at launch. See [Initial launch](/docs/getting-started/supported-assets#initial-launch-doc-only).
 

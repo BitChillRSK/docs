@@ -37,7 +37,7 @@ Each service knows the catalog: DOC, USDRIF, and USDT0, each on idle (index 0) a
 | Data API | The deployment manifest |
 | App | The deployment manifest, checked on chain before a create or a deposit |
 
-Any non-empty subset of the catalog pairs is valid. The V2 registry has all six pairs. At launch, the swapper buys only DOC idle and DOC LayerBank, and the app accepts new strategies and deposits only on those two. Opening another catalog pair needs configuration only, not code. A venue outside the catalog needs code for its name and its lending rule.
+Any non-empty subset of the catalog pairs is valid. The V2 registry has all six pairs. At launch, the swapper buys only DOC idle and DOC LayerBank, and the app accepts new schedules and deposits only on those two. Opening another catalog pair needs configuration only, not code. A venue outside the catalog needs code for its name and its lending rule.
 
 ## Swapper
 
@@ -110,7 +110,7 @@ The data API stores the facts that the monitoring service posts. It does not rea
 
 ## App
 
-- It offers the pairs that its deployment manifest lists. A stablecoin with no listed pair is not offered for a new schedule. At the initial launch, it accepts new strategies and deposits only in DOC, on idle and on LayerBank. It shows USDRIF and USDT0 as "Coming soon". For an existing schedule, only new deposits are closed for these two.
+- It offers the pairs that its deployment manifest lists. A stablecoin with no listed pair is not offered for a new schedule. At the initial launch, it accepts new schedules and deposits only in DOC, on idle and on LayerBank. It shows USDRIF and USDT0 as "Coming soon". For an existing schedule, only new deposits are closed for these two.
 - Before a create or a deposit, it reads the pair's handler and deposit pause on the registry. A missing handler, a paused pair, or a failed read disables the create and the deposit.
 - It accepts a schedule only against the token minimum (`getTokenMinPurchaseAmount`) and the minimum period (`getMinPurchasePeriod`) that it reads on chain. The manifest minimum is display data only.
 - For a LayerBank route, it shows an indicative supply APY from the LayerBank pool's current variable rate. The figure assumes that rate for one year with per-second compounding. It excludes incentive rewards. It is not guaranteed and it is not a BitChill rate. When the read fails, the app shows that the APY is not available.

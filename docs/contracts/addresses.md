@@ -32,7 +32,7 @@ This protocol has no deployment on Rootstock testnet (chain ID 31).
 
 ## Handlers that the app uses at launch
 
-All six handlers are deployed and assigned in `OperationsAdmin`. At launch, the app and the BitChill swapper use only the two DOC handlers: DOC idle and DOC LayerBank. The app shows USDRIF and USDT0 as "Coming soon", and it does not accept new strategies or deposits in them.
+All six handlers are deployed and assigned in `OperationsAdmin`. At launch, the app and the BitChill swapper use only the two DOC handlers: DOC idle and DOC LayerBank. The app shows USDRIF and USDT0 as "Coming soon", and it does not accept new schedules or deposits in them.
 
 ## Roles
 
