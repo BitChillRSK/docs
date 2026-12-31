@@ -78,9 +78,9 @@ A purchase or a lending route depends on systems outside these contracts:
 - Money on Chain, for a DOC purchase
 - LayerBank, for a LayerBank route
 - Rootstock block production and gas
-- Uniswap V3 and the Money on Chain BTC/USD oracle, for a USDRIF or USDT0 purchase through a DEX handler. The app does not open those handlers at launch.
+- Uniswap V3 and the Money on Chain BTC/USD oracle, for a USDRIF or USDT0 purchase through a DEX handler.
 
-The initial launch supports DOC only, on idle and LayerBank. Sovryn and Tropykus are not routes in this protocol. The idle route does not depend on a lending venue.
+The initial launch supports DOC, USDRIF, and USDT0, each on idle and LayerBank. Sovryn and Tropykus are not routes in this protocol. The idle route does not depend on a lending venue.
 
 LayerBank holds the stablecoin that a lending handler supplies, and its pool has a standing allowance from the handler. A change to the pool or to the receipt token can therefore affect the value of a position, or your ability to recover it. A DEX purchase also depends on the swap router, the pools, and the oracle.
 

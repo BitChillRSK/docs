@@ -52,7 +52,7 @@ A withdrawal requests principal from the schedule. A delete closes the schedule 
 
 Interest and rBTC have separate claims. A delete does not claim interest. It does not claim accumulated rBTC.
 
-These calls stay available for USDRIF and USDT0 schedules, which the app does not open at launch. The same route and window conditions apply.
+These calls stay available for USDRIF and USDT0 schedules, including one that is waiting. The same route and window conditions apply.
 
 The deleted-schedule event reports the amount the handler paid.
 

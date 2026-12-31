@@ -55,7 +55,7 @@ function HomepageFeatures() {
           />
           <Feature
             title="Idle or lending"
-            description="The initial launch supports DOC on the idle route and on LayerBank. The idle route earns no lending yield. USDRIF and USDT0 are coming soon."
+            description="The initial launch supports DOC, USDRIF, and USDT0, each on the idle route and on LayerBank. The idle route earns no lending yield."
           />
           <Feature
             title="Your exit"

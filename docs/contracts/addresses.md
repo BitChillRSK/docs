@@ -32,7 +32,7 @@ This protocol has no deployment on Rootstock testnet (chain ID 31).
 
 ## Handlers that the app uses at launch
 
-All six handlers are deployed and assigned in `OperationsAdmin`. At launch, the app and the BitChill swapper use only the two DOC handlers: DOC idle and DOC LayerBank. The app shows USDRIF and USDT0 as "Coming soon", and it does not accept new schedules or deposits in them.
+All six handlers are deployed and assigned in `OperationsAdmin`. At launch, the app and the BitChill swapper use all six: idle and LayerBank for DOC, USDRIF, and USDT0.
 
 ## Roles
 
@@ -68,7 +68,7 @@ USDT0 has 6 decimals. DOC and USDRIF have 18 decimals.
 | 1 | LayerBank, registered as a lending route |
 | 2 | Unused. Not registered. The protocol does not reuse it for another venue. |
 
-The registry has all six pairs: DOC, USDRIF, and USDT0, each on idle and LayerBank. The app uses the two DOC pairs at launch. Sovryn and Tropykus are not routes in this protocol. See [Initial launch](/docs/getting-started/supported-assets#initial-launch-doc-only) and [Not at launch](/docs/getting-started/supported-assets#not-at-launch).
+The registry has all six pairs: DOC, USDRIF, and USDT0, each on idle and LayerBank. The app uses all six at launch. Sovryn and Tropykus are not routes in this protocol. See [Initial launch](/docs/getting-started/supported-assets#initial-launch) and [Not at launch](/docs/getting-started/supported-assets#not-at-launch).
 
 An integration can read the handler of a pair with `getHandler(token, routeIndex)` on `OperationsAdmin`.
 

@@ -54,10 +54,10 @@ A PowPeg transfer is not a cost-free 1:1 conversion. Backing and an exchange pri
 | --- | --- |
 | Money on Chain | DOC purchases, and the DOC stablecoin. [moneyonchain.com](https://moneyonchain.com/) |
 | RIF on Chain | USDRIF. [rifonchain.com](https://rifonchain.com/) |
-| Uniswap | USDRIF and USDT0 purchases through the DEX handlers. The app does not open them at launch. [uniswap.org](https://uniswap.org/) |
-| LayerBank | Lending route. DOC at the initial launch. [app.layerbank.finance](https://app.layerbank.finance/bank?chain=rootstock&network=rootstock) |
+| Uniswap | USDRIF and USDT0 purchases through the DEX handlers. [uniswap.org](https://uniswap.org/) |
+| LayerBank | Lending route for DOC, USDRIF, and USDT0. [app.layerbank.finance](https://app.layerbank.finance/bank?chain=rootstock&network=rootstock) |
 
-The initial launch supports DOC only, on idle and LayerBank. Sovryn and Tropykus are not venues in this protocol. The idle route is not a lending venue.
+The initial launch supports DOC, USDRIF, and USDT0, each on idle and LayerBank. Sovryn and Tropykus are not venues in this protocol. The idle route is not a lending venue.
 
 ## Wallets
 

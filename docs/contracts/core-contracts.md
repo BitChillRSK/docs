@@ -150,8 +150,8 @@ Each venue adds its own check:
 
 | Venue | Check in the handler |
 | --- | --- |
-| Money on Chain (DOC, initial launch) | The handler passes no minimum to Money on Chain and has no oracle floor. The handler requires a non-zero output. The minimum sent by the swapper is the price check, when it is supplied. BitChill's swapper policy is to send a positive one. |
-| Uniswap V3 (USDRIF, USDT0, not open in the app at launch) | The handler gives the router the larger of the scaled caller minimum and the oracle floor as `amountOutMinimum`. The router enforces this value and reverts the swap when the output is lower. The handler does not compare the measured WRBTC with the oracle floor. The measured WRBTC must still reach the scaled caller minimum (`PurchaseRbtc__BelowSwapperMinimum`). |
+| Money on Chain (DOC) | The handler passes no minimum to Money on Chain and has no oracle floor. The handler requires a non-zero output. The minimum sent by the swapper is the price check, when it is supplied. BitChill's swapper policy is to send a positive one. |
+| Uniswap V3 (USDRIF, USDT0) | The handler gives the router the larger of the scaled caller minimum and the oracle floor as `amountOutMinimum`. The router enforces this value and reverts the swap when the output is lower. The handler does not compare the measured WRBTC with the oracle floor. The measured WRBTC must still reach the scaled caller minimum (`PurchaseRbtc__BelowSwapperMinimum`). |
 
 ## Money on Chain handler
 
@@ -159,7 +159,7 @@ A DOC handler calls `redeemFreeDoc(amount)` on the Money on Chain proxy from its
 
 ## DEX handler settings
 
-The DEX handlers are deployed. The app does not open them at launch. This section is the protocol reference for them.
+This section is the protocol reference for the DEX handlers.
 
 ```solidity
 // Owner only
