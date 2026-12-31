@@ -196,7 +196,7 @@ At that block:
 - The USDT0/WRBTC pool priced BTC about 0.06% above the oracle.
 - USDRIF traded about 0.48% below USDT0.
 - A batch of 1,000 tokens had a price impact of about 0.20%.
-- The largest single group within the 0.50% acceptance level was about 1,000 USDT0, or about 750 USDRIF. All four DEX groups share the USDT0/WRBTC pool, and a later group also pays for the price move of the groups before it. A batch spread over several groups therefore fits less than these figures, not more.
+- The largest single group within the 0.50% acceptance level was about 1,000 USDT0, or about 750 USDRIF. All four DEX groups share the USDT0/WRBTC pool, and a later group also pays for the price move of the groups before it. Each earlier group therefore leaves less room for the groups after it than they would have if they traded alone.
 
 The acceptance check in the app uses recent pool measurements, not this block, so its room can be smaller.
 
