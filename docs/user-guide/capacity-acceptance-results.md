@@ -14,7 +14,7 @@ These are automated tests with a simulated chain and simulated pool prices. They
 
 All 24 cases have a passing test. Some of those tests are new and are not merged yet. The table marks them.
 
-| Service | What it does | Deployed code | With the new tests |
+| Service | What it does | Merged code | With the new tests |
 | --- | --- | --- | --- |
 | data-api | Decides which schedules are accepted | 1,498 passed at `a45dec9` | 1,504 passed at `4a88cbf` |
 | swapper-bot (keeper) | Sends the purchases | 1,528 passed at `ddd741e` | 1,537 passed at `1cbd5dc` |
