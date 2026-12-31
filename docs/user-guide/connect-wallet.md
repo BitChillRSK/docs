@@ -32,11 +32,9 @@ A Rootstock wallet can be any wallet that supports chain ID 30. Common choices a
 | Asset | Use |
 | --- | --- |
 | rBTC | Gas for a transaction you send |
-| DOC | The stablecoin a schedule spends at the initial launch |
+| DOC, USDRIF, or USDT0 | The stablecoin that a schedule spends. You need the one you choose |
 
 rBTC is the native asset. Hold a balance for gas. A bridge or an exchange does not promise a cost-free 1:1 conversion.
-
-The protocol also implements USDRIF and USDT0. The app does not open them at launch. See [Initial launch](/docs/getting-started/supported-assets#initial-launch-doc-only).
 
 ## If the wallet fails
 

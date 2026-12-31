@@ -37,7 +37,7 @@ Each service knows the catalog: DOC, USDRIF, and USDT0, each on idle (index 0) a
 | Data API | The deployment manifest |
 | App | The deployment manifest, checked on chain before a create or a deposit |
 
-Any non-empty subset of the catalog pairs is valid. The V2 registry has all six pairs. At launch, the swapper buys only DOC idle and DOC LayerBank, and the app accepts new schedules and deposits only on those two. Opening another catalog pair needs configuration only, not code. A venue outside the catalog needs code for its name and its lending rule.
+Any non-empty subset of the catalog pairs is valid. The V2 registry has all six pairs. At launch, the swapper buys all six pairs, and the app accepts new schedules and deposits on them. Opening another catalog pair needs configuration only, not code. A venue outside the catalog needs code for its name and its lending rule.
 
 ## Swapper
 
@@ -47,7 +47,7 @@ The BitChill swapper is an allowlisted account that submits purchase batches. Th
 
 - It reads due schedules from the data API and checks them against the chain before a send.
 - For each configured stablecoin, it buys on every catalog route where the registry has a handler. A zero handler is skipped. A failed read omits that group and is reported. A later handler assignment needs configuration only.
-- At the initial launch, it is configured for DOC only. A DOC-only configuration needs no DEX path, no quoter, no WRBTC address, and no execution-quality tolerance.
+- At the initial launch, it is configured for DOC, USDRIF, and USDT0. A DEX token also needs a DEX path, a quoter, the WRBTC address, and an execution-quality tolerance. A DOC-only configuration needs none of these.
 - It buys each schedule at most once in one run.
 - A lending-share withdrawal sets the schedule balances of a user to zero, and the data API can lag the chain. Before it prices a group, the swapper reads the schedule balances on chain and drops each row that can no longer pay its purchase amount. After it prices the group, it reads the priced rows again. If a row was dropped or its amount changed, it sizes and quotes the remaining rows again. It does the same when a DEX quote is close to its age limit. It repeats this at most three times. The quoted pair then matches the rows that it sends. If every row is dropped, it sends nothing for that group. A withdrawal after the last read is caught by the simulation.
 - It never buys on route index 2. A configuration that names a Sovryn target is rejected at start.
@@ -65,7 +65,7 @@ The BitChill swapper is an allowlisted account that submits purchase batches. Th
 
 ### USDRIF and USDT0 through Uniswap V3
 
-These rules apply when a reviewed configuration enables a DEX token. The initial launch does not enable USDRIF or USDT0.
+These rules apply to the two DEX tokens.
 
 - It starts with the deployed paths: USDRIF → USDT0 (0.05% pool) → WRBTC (0.30% pool), and USDT0 → WRBTC (0.30% pool). When configured, it can switch a handler among the paths that the owner allows. Before a quote, it reads the handler's active path on chain.
 - It quotes the DEX groups of one transaction together, in transaction order, because a later group trades after the earlier groups on a shared pool.
@@ -110,7 +110,7 @@ The data API stores the facts that the monitoring service posts. It does not rea
 
 ## App
 
-- It offers the pairs that its deployment manifest lists. A stablecoin with no listed pair is not offered for a new schedule. At the initial launch, it accepts new schedules and deposits only in DOC, on idle and on LayerBank. It shows USDRIF and USDT0 as "Coming soon". For an existing schedule, only new deposits are closed for these two.
+- It offers the pairs that its deployment manifest lists. A stablecoin with no listed pair is not offered for a new schedule. At the initial launch, it accepts new schedules and deposits in DOC, USDRIF, and USDT0, on idle and on LayerBank.
 - Before a create or a deposit, it reads the pair's handler and deposit pause on the registry. A missing handler, a paused pair, or a failed read disables the create and the deposit.
 - It accepts a schedule only against the token minimum (`getTokenMinPurchaseAmount`) and the minimum period (`getMinPurchasePeriod`) that it reads on chain. The manifest minimum is display data only.
 - For a LayerBank route, it shows an indicative supply APY from the LayerBank pool's current variable rate. The figure assumes that rate for one year with per-second compounding. It excludes incentive rewards. It is not guaranteed and it is not a BitChill rate. When the read fails, the app shows that the APY is not available.

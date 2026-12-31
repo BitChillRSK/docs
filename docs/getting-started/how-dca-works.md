@@ -12,8 +12,8 @@ The V2 contracts that run this schedule are [deployed on Rootstock mainnet](/doc
 
 A schedule stores these facts:
 
-- The stablecoin. The protocol implements DOC, USDRIF, and USDT0. At launch the app takes new schedules and deposits only in DOC.
-- The route: idle or LayerBank. At the initial launch, DOC has both routes.
+- The stablecoin. The protocol implements DOC, USDRIF, and USDT0. The app offers all three at launch.
+- The route: idle or LayerBank. At the initial launch, each stablecoin has both routes.
 - The deposit, which is principal the schedule can still spend or withdraw.
 - The purchase amount, in that stablecoin. The schedule is debited this gross amount for each purchase. On a lending route, the stablecoin actually spent can differ.
 - The cadence, as a whole number of UTC days.
@@ -35,7 +35,7 @@ A due day is not a completed purchase. The swapper must submit the transaction. 
 
 1. The swapper names the stablecoin, the route, and the schedule id.
 2. The schedule is debited the gross purchase amount in stablecoin.
-3. The handler sends the retrieved stablecoin to the purchase venue. DOC purchases redeem through Money on Chain. In the protocol, USDRIF and USDT0 purchases swap through Uniswap V3. The app does not open those two stablecoins at launch.
+3. The handler sends the retrieved stablecoin to the purchase venue. DOC purchases redeem through Money on Chain. USDRIF and USDT0 purchases swap through Uniswap V3, under the [DEX purchase rules](/docs/user-guide/purchase-limits).
 4. The purchase fee is a share of the measured rBTC output. The fee is not taken from the stablecoin before the purchase.
 5. The handler credits you with the buyer-net rBTC.
 
@@ -52,7 +52,7 @@ Purchased rBTC stays in the handler until you claim it. One handler serves one s
 | Idle | The handler holds it. It earns no lending yield. |
 | LayerBank | The handler can lend it. |
 
-The initial launch supports DOC only, on idle and LayerBank. Sovryn is not a route in this protocol. See [Initial launch](/docs/getting-started/supported-assets#initial-launch-doc-only) and [Not at launch](/docs/getting-started/supported-assets#not-at-launch).
+The initial launch supports DOC, USDRIF, and USDT0, each on idle and LayerBank. Sovryn is not a route in this protocol. See [Initial launch](/docs/getting-started/supported-assets#initial-launch) and [Not at launch](/docs/getting-started/supported-assets#not-at-launch).
 
 ## A principal example
 

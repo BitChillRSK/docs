@@ -14,7 +14,7 @@ These pages describe BitChill V2. Its contracts are on Rootstock mainnet. See th
 
 ### Which stablecoins and routes does the initial launch support?
 
-The initial launch supports DOC only, on the idle route (index 0) and the LayerBank route (index 1). That is two stablecoin and route pairs. The idle route earns no lending yield. Sovryn and Tropykus are not routes in this protocol.
+The initial launch supports DOC, USDRIF, and USDT0, each on the idle route (index 0) and the LayerBank route (index 1). That is six stablecoin and route pairs. The idle route earns no lending yield. Sovryn and Tropykus are not routes in this protocol.
 
 ### Does the protocol support other stablecoins?
 
@@ -23,18 +23,18 @@ Yes. The protocol implements three stablecoins:
 | Stablecoin | Decimals | Purchase venue | Initial launch |
 | --- | --- | --- | --- |
 | DOC | 18 | Money on Chain | Idle and LayerBank |
-| USDRIF | 18 | Uniswap V3 | Coming soon |
-| USDT0 | 6 | Uniswap V3 | Coming soon |
+| USDRIF | 18 | Uniswap V3 | Idle and LayerBank |
+| USDT0 | 6 | Uniswap V3 | Idle and LayerBank |
 
-The USDRIF and USDT0 DEX handlers are deployed. The app does not open them at launch: it shows them as "Coming soon", and it does not accept new schedules or deposits in them. The route table is on the [supported tokens page](/docs/getting-started/supported-assets#route-pairs).
+The route table is on the [supported tokens page](/docs/getting-started/supported-assets#route-pairs).
 
-### Why does the initial launch support DOC only?
+### Why do 100 tokens of each stablecoin buy different amounts of rBTC?
 
-A USDRIF or USDT0 purchase swaps on Rootstock Uniswap V3 pools. The swapper's execution-quality rules check each DEX quote against an oracle reference and against the pool price before the transaction. Those rules need pool depth. Rootstock DEX liquidity on these paths is not yet deep enough for them. A DOC purchase redeems at Money on Chain and does not trade against a pool.
+The three stablecoins buy rBTC in different places. DOC is redeemed at Money on Chain at its oracle price, less Money on Chain's commission. USDT0 is swapped in one Uniswap V3 pool. USDRIF is swapped in two, through USDT0. A swap pays pool fees, takes the pool's market price, and moves that price. The [pricing section](/docs/user-guide/purchase-limits#why-each-stablecoin-buys-a-different-amount-of-rbtc) has the detail.
 
-### Can USDRIF and USDT0 be enabled later?
+### Can a USDRIF or USDT0 schedule wait in a queue?
 
-Yes. A reviewed configuration can enable them when Rootstock DEX liquidity is deep enough for the execution-quality rules. No contract code change is needed. The DEX handlers are already deployed and assigned. The operators must configure the offchain services and the app. See [Enabling USDRIF and USDT0](/docs/getting-started/supported-assets#enabling-usdrif-and-usdt0).
+Yes. BitChill accepts a new USDRIF or USDT0 schedule only when the pools can take its purchases within the published cost limit. Otherwise it waits in a queue, and there is no set waiting time. You can withdraw the funds while it waits. See [DEX purchase rules](/docs/user-guide/purchase-limits#accepted-schedules-and-the-queue). DOC schedules do not use this queue.
 
 ### Is this version audited?
 
@@ -56,7 +56,7 @@ V1 and V2 are separate. Funds in V1 stay in V1. They do not move to V2 by themse
 
 The cadence is a whole number of UTC days, measured from the cadence anchor. The anchor is a UTC midnight, or zero before the first purchase. It is not the purchase time. The first purchase can run from the creation day on, when the swapper submits it. The first successful purchase sets the anchor to midnight UTC of the day it runs. A change of the period [keeps the anchor](/docs/getting-started/how-dca-works#cadence). A later purchase becomes eligible at 00:00 UTC on the due day. There is no guaranteed minute. Missed slots are skipped. There is no catch-up.
 
-The deployment configuration uses a minimum of 7 days. The owner can change the minimum. The contract does not allow a minimum below one UTC day.
+The deployment configuration uses a minimum of 7 days. The owner can change the minimum. The contract does not allow a minimum below one UTC day. BitChill buys a USDRIF or USDT0 schedule only when its period is 7, 14, or 28 days.
 
 ### What else does a purchase need?
 
@@ -64,7 +64,7 @@ A purchase needs an allowlisted swapper, enough principal for the gross amount, 
 
 ### What is the minimum purchase?
 
-The DcaManager owner sets a minimum for each stablecoin and can change it after launch. The app reads the current value on chain before it accepts a schedule. The deployment configuration starts DOC at 25 DOC. A minimum is in that token's decimals: USDT0 has 6 decimals, and DOC and USDRIF have 18. A change applies to new schedules and to purchase-amount edits, not to the stored amount of an existing schedule.
+The DcaManager owner sets a minimum for each stablecoin and can change it after launch. The app reads the current value on chain before it accepts a schedule. The deployment configuration starts each stablecoin at 25 tokens: 25 DOC, 25 USDRIF, or 25 USDT0. A minimum is in that token's decimals: USDT0 has 6 decimals, and DOC and USDRIF have 18. A change applies to new schedules and to purchase-amount edits, not to the stored amount of an existing schedule.
 
 At creation, the purchase amount also cannot exceed the deposit. A later edit can set an amount above the schedule balance. The schedule then does not buy until its balance covers one purchase, for example after a deposit or a lower purchase amount.
 

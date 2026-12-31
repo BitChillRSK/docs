@@ -4,15 +4,9 @@ sidebar_position: 7
 
 # DEX purchase rules
 
-These rules apply to a USDRIF or USDT0 purchase. Both stablecoins buy rBTC through Uniswap V3. They share the same Bitcoin pool, so a large weekly batch moves the price for every schedule in that batch. These rules do not apply to DOC. A DOC purchase redeems at Money on Chain. It depends on Money on Chain's free-DOC redemption capacity and its gas-price cap. A redemption that spends less than the input reverts the batch.
+These rules apply to a USDRIF or USDT0 purchase. Both stablecoins buy rBTC through Uniswap V3. They share the same Bitcoin pool, so a large weekly batch moves the price for every schedule in that batch. These rules do not apply to DOC, but the [pricing section](#why-each-stablecoin-buys-a-different-amount-of-rbtc) covers all three stablecoins. A DOC purchase redeems at Money on Chain. It depends on Money on Chain's free-DOC redemption capacity and its gas-price cap. A redemption that spends less than the input reverts the batch.
 
-:::info[Initial launch]
-
-The app does not open USDRIF or USDT0 at launch. Their handlers are deployed, and the app shows the two stablecoins as "Coming soon". See [Initial launch: DOC only](/docs/getting-started/supported-assets#initial-launch-doc-only).
-
-:::
-
-The queue, the planned cost limits, and the list of 7, 14, or 28-day periods on this page are policy of the BitChill app and keeper. The `DcaManager` contract does not enforce them. BitChill's launch policy is to buy only DOC.
+The queue, the cost limits, and the list of 7, 14, or 28-day periods on this page are policy of the BitChill app and swapper. The `DcaManager` contract does not enforce them.
 
 ## What the cost includes
 
@@ -28,14 +22,14 @@ This cost is the exchange cost. It is not the BitChill purchase fee. The [fee pa
 
 The same two limits apply to USDRIF and to USDT0.
 
-| Limit | Planned level | What it checks |
+| Limit | Level | What it checks |
 | --- | --- | --- |
 | Acceptance | 0.50% | Every projected purchase in the next four weekly runs stays at or below this cost |
 | Execution | 0.75% | The cost of the actual fill stays at or below this level |
 
-The percentages on this page are the planned levels of this policy. They are not launch values. The owner sets the launch levels after at least 7 days of pool measurement, and before USDRIF and USDT0 open. This page will then state the launch levels.
+These are the levels at launch.
 
-The execution limit applies to the rBTC the fill delivers. It is not only a check on a quote. The purchase sets a minimum amount of rBTC from the pool price at the quote. The exchange enforces that minimum. If the fill would cost more than the execution level (planned 0.75%), the transaction does not complete.
+The execution limit applies to the rBTC the fill delivers. It is not only a check on a quote. The purchase sets a minimum amount of rBTC from the pool price at the quote. The exchange enforces that minimum. If the fill would cost more than the execution level (0.75%), the transaction does not complete.
 
 Two market prices sit outside both limits. [Prices the limit does not include](#prices-the-limit-does-not-include) explains them.
 
@@ -51,7 +45,7 @@ A schedule can be accepted only when all three points are true:
 - its balance covers one purchase
 - its period is 7, 14, or 28 days
 
-BitChill then checks the acceptance level (planned 0.50%) on every USDRIF and USDT0 purchase in the next four weekly runs. One purchase can make a later purchase in the shared Bitcoin pool more expensive, so the check covers the whole batch.
+BitChill then checks the acceptance level (0.50%) on every USDRIF and USDT0 purchase in the next four weekly runs. One purchase can make a later purchase in the shared Bitcoin pool more expensive, so the check covers the whole batch.
 
 If the schedule fits, it is accepted. The app shows this as Admitted. If it does not fit, it waits. The app shows this as Waiting. A new schedule joins at the back of the queue. There is no set waiting time.
 
@@ -95,9 +89,9 @@ The app also shows "Queue position" for a waiting schedule, and "Planned first p
 
 ## When pool liquidity falls
 
-When the quoted cost of a group is above the execution level (planned 0.75%), BitChill leaves out the newest requests that can lower that cost. Those requests are in the failing group. They are also in the groups that run before it and share its pool.
+When the quoted cost of a group is above the execution level (0.75%), BitChill leaves out the newest requests that can lower that cost. Those requests are in the failing group. They are also in the groups that run before it and share its pool.
 
-USDRIF purchases run before USDT0 purchases. Thus a USDRIF cost that is too high never leaves out a USDT0 purchase. A USDT0 cost that is too high can leave out a newer USDRIF purchase as well as a newer USDT0 purchase.
+USDRIF purchases run before USDT0 purchases. Within each stablecoin, LayerBank purchases run before no-lending purchases (see [the order in a weekly batch](#the-order-in-a-weekly-batch)). Thus a USDRIF cost that is too high never leaves out a USDT0 purchase. A USDT0 cost that is too high can leave out a newer USDRIF purchase as well as a newer USDT0 purchase.
 
 BitChill stops when the remaining purchases fit. It does not split the batch to meet this limit.
 
@@ -105,7 +99,7 @@ If liquidity falls after the quote, and the fill would miss the minimum amount o
 
 ## A purchase that is left out
 
-A 14-day or 28-day purchase that is left out is made up in the next week that has room, before the next reserved week. BitChill buys it only when that week stays at or below the acceptance level (planned 0.50%) for every purchase in the batch. The make-up purchase replaces the missed purchase. It does not buy two periods at once, and it does not move the later reserved weeks. If no week has room before the next reserved week, that purchase is lost. The next reserved week is a normal purchase.
+A 14-day or 28-day purchase that is left out is made up in the next week that has room, before the next reserved week. BitChill buys it only when that week stays at or below the acceptance level (0.50%) for every purchase in the batch. The make-up purchase replaces the missed purchase. It does not buy two periods at once, and it does not move the later reserved weeks. If no week has room before the next reserved week, that purchase is lost. The next reserved week is a normal purchase.
 
 A 7-day purchase that is left out is lost. Every week is already reserved, and the contract allows one purchase in each period. There is no later week in which to make that purchase up.
 
@@ -137,15 +131,74 @@ After the schedule becomes Inactive, a resume or a deposit counts as a new reque
 
 A waiting schedule that is paused, or that cannot fund the next purchase, keeps its queue place. BitChill skips it until it is ready.
 
-## Prices the limit does not include
+## Why each stablecoin buys a different amount of rBTC
 
-The acceptance level (planned 0.50%) and the execution level (planned 0.75%) do not include two market prices.
+100 DOC, 100 USDT0, and 100 USDRIF do not buy the same amount of rBTC. They buy it in different places.
 
-The Bitcoin pool can price rBTC above the Money on Chain reference. A very small swap can already return less rBTC than that reference. Part of the gap is the pool fee. Part is a premium in the pool price.
+| Stablecoin | Where it buys | What sets the amount |
+| --- | --- | --- |
+| DOC | Money on Chain redemption | The oracle price, less Money on Chain's commission |
+| USDT0 | Uniswap V3: the USDT0/WRBTC pool (0.30% fee) | The pool price, the pool fee, and the price impact |
+| USDRIF | Uniswap V3: the USDRIF/USDT0 pool (0.05% fee), then the USDT0/WRBTC pool (0.30% fee) | Both pool prices, both pool fees, and the price impact in both pools |
+
+The BitChill [purchase fee](/docs/user-guide/fees) follows the same formula for all three.
+
+### DOC
+
+Money on Chain redeems DOC for rBTC at the BTC price of its oracle. It takes its own commission from the rBTC. That commission was 0.15% on 31 December 2026 (read on chain at Rootstock block 9543790), and Money on Chain can change it. No pool is involved, so there is no price impact: the size of the batch does not change the price.
+
+### Prices the limit does not include
+
+The acceptance level (0.50%) and the execution level (0.75%) do not include two market prices.
+
+The Bitcoin pool can price rBTC above the Money on Chain reference. A very small swap can then return less rBTC than that reference, even before the pool fee.
 
 USDRIF can trade below one USDT0. That discount is a market price of its own.
 
-A larger batch does not create these two gaps. They can change. You can receive less rBTC than a reference-only estimate because of them. That result is not a breach of the acceptance level or the execution level. Those limits cover the pool fees on the path and the price move from the batch.
+BitChill cannot change these two prices. A larger batch does not create them. They can change at any time. You can receive less rBTC than a reference-only estimate because of them. That result is not a breach of the acceptance level or the execution level.
+
+### Price impact and the two limits
+
+A swap moves the pool price against itself. How far depends on the liquidity in the pool and on the size of the whole batch. The acceptance level and the execution level cover the pool fees plus this price impact. They do not cover the premium or the discount above.
+
+### Guards against a broken pool
+
+Two more checks compare a swap with the Money on Chain oracle price. They guard against a broken or manipulated pool. They are not a price standard.
+
+- Before the send, the BitChill swapper leaves out a group of purchases whose quote is more than 2% (200 basis points) below the amount that the oracle price implies. That is today's server setting. The check counts the pool premium and the USDRIF discount, so a much wider discount can leave USDRIF purchases out.
+- On chain, the swap does not complete if it would return less than the handler's [oracle floor](/docs/contracts/core-contracts#dex-handler-settings). The floor is 97% of the oracle-implied amount today.
+
+### The order in a weekly batch
+
+The purchases of one batch transaction trade in this order:
+
+1. USDRIF on LayerBank
+2. USDRIF with no lending
+3. USDT0 on LayerBank
+4. USDT0 with no lending
+
+All four trade in the USDT0/WRBTC pool. An earlier group gets the price before the later groups move it. USDRIF goes first because it pays one more pool fee, so it has less room under the limits. Within each stablecoin, LayerBank goes before no lending. LayerBank purchases can get the better price when the no-lending purchases of the same stablecoin are in the same batch. The gain depends on the amounts and can be zero. If gas limits split a run into several transactions, this order applies inside each transaction. It does not order the transactions.
+
+### A snapshot: 31 December 2026
+
+These figures are for Rootstock block 9543774, on 31 December 2026. They change with the market. They are not a quote and not a promise. They are before the BitChill purchase fee.
+
+| Input | rBTC (about) |
+| --- | --- |
+| 100 DOC | 0.001962 |
+| 100 USDT0 | 0.001958 |
+| 100 USDRIF | 0.001947 |
+
+The DOC figure is 100 divided by the oracle price (50,888.70), less the 0.15% commission. The other two are pool quotes for a purchase of that size alone.
+
+At that block:
+
+- The USDT0/WRBTC pool priced BTC about 0.06% above the oracle.
+- USDRIF traded about 0.48% below USDT0.
+- A batch of 1,000 tokens had a price impact of about 0.20%.
+- The largest single group within the 0.50% acceptance level was about 1,000 USDT0, or about 750 USDRIF. All four DEX groups share the USDT0/WRBTC pool, and a later group also pays for the price move of the groups before it. Each earlier group therefore leaves less room for the groups after it than they would have if they traded alone.
+
+The acceptance check in the app uses recent pool measurements, not this block, so its room can be smaller.
 
 ## Exits stay open
 

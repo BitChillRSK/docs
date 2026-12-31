@@ -66,7 +66,7 @@ For a batch, each purchase keeps its own weight. The handler measures the gross 
 
 The manager always debits the scheduled gross amount. On a lending route, a row whose user shares cannot cover the full amount gets a smaller weight: the value that the shares cover. That value is the row's `xᵢ` for its fee weight and its split, so no other buyer funds the shortfall. The handler spends the stablecoin actually redeemed. A row worth zero reverts the batch.
 
-The collector's share and each buyer's share are floored. Small dust can remain uncredited. The buyer-net amount is the buyer's floored share. The same split applies to every venue: Money on Chain at the initial launch, and Uniswap V3 on a DEX handler.
+The collector's share and each buyer's share are floored. Small dust can remain uncredited. The buyer-net amount is the buyer's floored share. The same split applies to every venue: Money on Chain for DOC, and Uniswap V3 on a DEX handler.
 
 The collector later withdraws that rBTC through the accumulated-rBTC path. The [address page](/docs/contracts/addresses#roles) lists the fee collector.
 

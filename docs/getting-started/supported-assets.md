@@ -6,13 +6,13 @@ sidebar_position: 2
 
 BitChill is built for Rootstock. The V2 contracts are [deployed on Rootstock mainnet](/docs/contracts/addresses).
 
-These pages separate what V2 deploys from what the app opens. V2 deploys six pairs: three stablecoins (DOC, USDRIF, and USDT0), each on idle and LayerBank. At launch the app takes new schedules and deposits only in DOC. A table that names a pair says which of the two it describes.
+These pages separate what V2 deploys from what the app opens. V2 deploys six pairs: three stablecoins (DOC, USDRIF, and USDT0), each on idle and LayerBank. At launch the app takes new schedules and deposits in all six. A table that names a pair says which of the two it describes.
 
-## Initial launch: DOC only
+## Initial launch
 
 :::info[Initial launch]
 
-The initial launch supports DOC only, on the idle route (index 0) and the LayerBank route (index 1). The USDRIF and USDT0 DEX handlers are deployed. The app does not open them at launch: it shows them as "Coming soon", and it does not accept new schedules or deposits in them. Direct contract calls can still create schedules for those pairs. A reviewed configuration can enable them when Rootstock DEX liquidity is deep enough for the execution-quality rules.
+The initial launch supports all three stablecoins, each on the idle route (index 0) and the LayerBank route (index 1). A DOC purchase redeems at Money on Chain. A USDRIF or USDT0 purchase swaps on Uniswap V3. The [DEX purchase rules](/docs/user-guide/purchase-limits) apply to the two swapped stablecoins: a new schedule may have to wait when the pools cannot take it within the published cost limit.
 
 :::
 
@@ -20,8 +20,12 @@ The initial launch supports DOC only, on the idle route (index 0) and the LayerB
 | --- | --- | --- | --- |
 | DOC idle | 0 | None | Money on Chain |
 | DOC LayerBank | 1 | Lending is possible | Money on Chain |
+| USDRIF idle | 0 | None | Uniswap V3 |
+| USDRIF LayerBank | 1 | Lending is possible | Uniswap V3 |
+| USDT0 idle | 0 | None | Uniswap V3 |
+| USDT0 LayerBank | 1 | Lending is possible | Uniswap V3 |
 
-A DOC purchase redeems DOC at Money on Chain for native rBTC. It does not trade against a pool. The handler checks the measured output against the swapper's scaled minimum. See [Purchase minimum](/docs/contracts/core-contracts#purchase-minimum).
+A DOC purchase redeems DOC at Money on Chain for native rBTC. It does not trade against a pool. The handler checks the measured output against the swapper's scaled minimum. A USDRIF or USDT0 purchase swaps in a pool. The [pricing section](/docs/user-guide/purchase-limits#why-each-stablecoin-buys-a-different-amount-of-rbtc) explains why the three buy different amounts of rBTC. See [Purchase minimum](/docs/contracts/core-contracts#purchase-minimum).
 
 The deployment decides which pairs are active, not these pages. An integration reads `getHandler(token, routeIndex)` on the registry. A zero address means that the pair has no handler.
 
@@ -42,8 +46,8 @@ rBTC is the native asset of Rootstock. A description of backing is not an exchan
 | Stablecoin | Decimals | Purchase venue | Handlers in the protocol | Initial launch |
 | --- | --- | --- | --- | --- |
 | DOC | 18 | Money on Chain | Idle, LayerBank | Enabled on idle and LayerBank |
-| USDRIF | 18 | Uniswap V3 | Idle, LayerBank | Coming soon |
-| USDT0 | 6 | Uniswap V3 | Idle, LayerBank | Coming soon |
+| USDRIF | 18 | Uniswap V3 | Idle, LayerBank | Enabled on idle and LayerBank |
+| USDT0 | 6 | Uniswap V3 | Idle, LayerBank | Enabled on idle and LayerBank |
 
 The [address page](/docs/contracts/addresses#rootstock-tokens) lists the token addresses.
 
@@ -55,10 +59,10 @@ Each pair is one stablecoin and one route. One handler contract serves one pair.
 | --- | --- | --- | --- | --- |
 | DOC | Idle | None | Money on Chain | Used |
 | DOC | LayerBank | Lending is possible | Money on Chain | Used |
-| USDRIF | Idle | None | Uniswap V3 | Coming soon |
-| USDRIF | LayerBank | Lending is possible | Uniswap V3 | Coming soon |
-| USDT0 | Idle | None | Uniswap V3 | Coming soon |
-| USDT0 | LayerBank | Lending is possible | Uniswap V3 | Coming soon |
+| USDRIF | Idle | None | Uniswap V3 | Used |
+| USDRIF | LayerBank | Lending is possible | Uniswap V3 | Used |
+| USDT0 | Idle | None | Uniswap V3 | Used |
+| USDT0 | LayerBank | Lending is possible | Uniswap V3 | Used |
 
 Sovryn and Tropykus are not routes in this protocol. The idle route earns no lending yield.
 
@@ -79,11 +83,11 @@ A DOC purchase redeems DOC at Money on Chain for native rBTC. A USDRIF or USDT0 
 | USDRIF | USDRIF → USDT0 (0.05% pool) → WRBTC (0.30% pool) |
 | USDT0 | USDT0 → WRBTC (0.30% pool) |
 
-The deployed DEX handlers start with these paths. BitChill does not buy USDRIF or USDT0 at launch.
+The deployed DEX handlers start with these paths.
 
 A USDRIF purchase uses USDT0 as the intermediate token. It does not use the legacy USDT token. The pool fee is part of the swap. It is not the BitChill purchase fee. A claim pays native rBTC, because the DEX handler unwraps WRBTC before the payment. The [DEX handler settings](/docs/contracts/core-contracts#dex-handler-settings) explain the path allowlist and the oracle floor.
 
-## Enabling USDRIF and USDT0
+## USDRIF and USDT0 purchases
 
 USDRIF and USDT0 use the same manager, registry, schedule rules, fee formula, and claim call as DOC. Only the purchase venue differs: their handlers swap on Uniswap V3 instead of redeeming at Money on Chain.
 
@@ -92,18 +96,9 @@ A DEX purchase must pass these checks:
 - In the handler: the router gets the larger of the swapper's minimum scaled to the actual input and the oracle floor as `amountOutMinimum`, so the router enforces the floor. The handler then checks that the measured WRBTC reaches the scaled minimum.
 - In the BitChill swapper: the quote must stay within the execution-quality tolerance against the handler's oracle reference. The swapper also applies the DEX cost limits. See [DEX purchase rules](/docs/user-guide/purchase-limits).
 
-These rules protect the price that the buyer gets, and they need pool depth. Rootstock DEX liquidity on these paths is not yet deep enough for the execution-quality rules. The app therefore does not open the DEX tokens at launch.
-
-When liquidity is deep enough, a reviewed configuration can enable a DEX token. No contract code change is needed. The deployment already assigned the six handlers and set a purchase minimum for each stablecoin. These steps remain:
-
-1. The operators configure the swapper, the monitoring service, the data API, and the app for the pairs. Each service already knows the token and the route. See [Offchain services](/docs/contracts/offchain-services).
-2. The swapper then requires its DEX settings for that token: the swap path, the quoter, the WRBTC address, and the execution-quality tolerance. The DEX cost limits are in [DEX purchase rules](/docs/user-guide/purchase-limits). A DOC-only configuration does not need these settings.
+These rules protect the price that the buyer gets, and they need pool depth. When the pools cannot take another purchase within the cost limit, a new schedule waits. The BitChill swapper buys a USDRIF or USDT0 schedule only when its period is 7, 14, or 28 days.
 
 ## Not at launch
-
-### USDRIF and USDT0
-
-The DEX handlers for USDRIF and USDT0 are deployed. The app does not accept new schedules or deposits in these stablecoins at launch, and the BitChill swapper does not buy them. See [Enabling USDRIF and USDT0](#enabling-usdrif-and-usdt0).
 
 ### Sovryn and Tropykus
 
@@ -135,7 +130,7 @@ Ways to obtain rBTC include the Rootstock PowPeg, a cross-chain service that sup
 
 ## Stablecoin sources
 
-DOC is the Money on Chain dollar token. You can mint it or swap for it on Rootstock. USDRIF is the RIF dollar token. USDT0 is the Rootstock token named above. This protocol does not issue these stablecoins. At the initial launch, a schedule uses DOC.
+DOC is the Money on Chain dollar token. You can mint it or swap for it on Rootstock. USDRIF is the RIF dollar token. USDT0 is the Rootstock token named above. This protocol does not issue these stablecoins. A schedule uses one of the three.
 
 - Money on Chain: [moneyonchain.com](https://moneyonchain.com/)
 - RIF on Chain: [rifonchain.com](https://rifonchain.com/)

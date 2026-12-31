@@ -15,7 +15,7 @@ For a LayerBank route, the app shows an indicative supply APY. It comes from the
 | Route | Waiting stablecoin |
 | --- | --- |
 | Idle | Held by the handler. No lending yield. |
-| LayerBank | Can be lent. At the initial launch, DOC has this route. The protocol also has LayerBank handlers for USDRIF and USDT0, which the app does not open at launch. |
+| LayerBank | Can be lent. At the initial launch, DOC, USDRIF, and USDT0 have this route. |
 
 Sovryn and Tropykus are not routes in this protocol.
 

@@ -56,7 +56,7 @@ function createDcaSchedule(
 
 Route indexes are 0 for idle and 1 for LayerBank. The registry has six pairs: DOC, USDRIF, and USDT0, each on both indexes. A create on a pair with no handler reverts. Index 2 is unused on this protocol. It is not registered, and the protocol never reuses it for another venue. A DOC create with index 2 reverts with `DcaManager__TokenNotAccepted`. `withdrawAllAccumulatedRbtc` and `withdrawAllAccumulatedInterest` skip a pair with no handler, including a pair with index 2. Use a pair from the [route table](/docs/getting-started/supported-assets#route-pairs). Sovryn and Tropykus are not routes of this protocol.
 
-At launch, the app and the BitChill swapper use only the two DOC pairs. The contracts do not enforce this limit: a direct call can create a USDRIF or USDT0 schedule. The BitChill swapper does not buy it at launch. The exit calls remain available, under the same route and window conditions. An integration must not offer these two stablecoins as working DCA schedules at launch.
+At launch, the app and the BitChill swapper use all six pairs. BitChill adds its own policy to a USDRIF or USDT0 schedule: it buys one only when the period is 7, 14, or 28 days and the schedule is accepted under the [DEX purchase rules](/docs/user-guide/purchase-limits). The contracts do not enforce that policy, so a direct call can create a schedule that BitChill does not buy. The exit calls remain available, under the same route and window conditions. An integration should tell its users that BitChill never buys a USDRIF or USDT0 schedule with another period, and that a schedule with a supported period can still wait in the queue.
 
 Take the active pairs from the deployment, not from a fixed list. Read the handler with `getHandler(token, routeIndex)` on the registry. A zero address means that pair has no handler. An assigned handler does not show that BitChill buys that pair. A later reviewed configuration can assign a new pair on the same registry. An integration that reads the registry needs no code change for it. Do not map index 2 to any venue.
 
@@ -69,7 +69,7 @@ function withdrawAllAccumulatedRbtc(address[] calldata tokens, uint256[] calldat
 This is the only rBTC claim call on the manager. The manager has no single-pair claim function. The two arrays are positional pairs: `tokens[i]` is claimed only from `routeIndexes[i]`.
 
 - One pair: pass one-element arrays, for example `([DOC], [1])` for DOC on LayerBank.
-- Several pairs: pass one entry for each pair, for example `([DOC, DOC], [0, 1])` for both pairs of the initial launch.
+- Several pairs: pass one entry for each pair, for example `([DOC, DOC], [0, 1])` for both DOC pairs.
 - Protocol example with a DEX token: `([DOC, USDT0], [0, 1])`. When the account has no rBTC on the USDT0 pair, the call skips that pair. It still pays the DOC pair when that pair has a balance.
 - The arrays must have the same length and must not be empty. Otherwise the call reverts with `DcaManager__ArraysLengthMismatch` or `DcaManager__EmptyWithdrawalArrays`.
 - A pair with no handler or with a zero balance is skipped.
@@ -112,7 +112,7 @@ From a handler:
 - `TokenHandler__TokenDeposited` and `TokenHandler__TokenWithdrawn`
 - `PurchaseRbtc__RbtcBought`, `PurchaseRbtc__SuccessfulRbtcBatchPurchase`, and `PurchaseFees__FeeCredited`
 - `PurchaseRbtc__rBtcWithdrawn`
-- On a DEX handler (USDRIF or USDT0, not open in the app at launch): `PurchaseUniswap__NewPathSet`, `PurchaseUniswap__PurchasePathAllowedSet`, `PurchaseUniswap__AmountOutMinimumPercentSet`, and `PurchaseUniswap__OracleSet`.
+- On a DEX handler (USDRIF or USDT0): `PurchaseUniswap__NewPathSet`, `PurchaseUniswap__PurchasePathAllowedSet`, `PurchaseUniswap__AmountOutMinimumPercentSet`, and `PurchaseUniswap__OracleSet`.
 - On a LayerBank handler: `LendingHandler__UserSharesUpdated`, `LendingHandler__SharesRedeemed`, `LendingHandler__SharesRedeemedBatch`, `LendingHandler__InterestWithdrawn`, and `LendingHandler__SharesWithdrawn`. A purchase emits one `LendingHandler__SharesRedeemedBatch` for the batch and no `LendingHandler__SharesRedeemed`. A user withdrawal or an interest withdrawal emits `LendingHandler__SharesRedeemed`.
 
 ### Configuration events

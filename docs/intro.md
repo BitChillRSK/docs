@@ -44,11 +44,11 @@ flowchart TB
 
 A purchase has no guaranteed minute. A missed cadence slot is skipped. There is no catch-up. A purchase also needs the swapper, enough balance, and a schedule that is not purchase-paused. A deposit pause does not by itself stop a purchase. The purchase also needs liquidity, a non-zero rBTC output that meets the minimum when one is set, and a successful transaction.
 
-## Initial launch: DOC only
+## Initial launch
 
 :::info[Initial launch]
 
-The initial launch supports DOC only, on the idle route (index 0) and the LayerBank route (index 1). The USDRIF and USDT0 DEX handlers are deployed. The app does not open them at launch: it shows them as "Coming soon". A reviewed configuration can enable them when Rootstock DEX liquidity is deep enough for the execution-quality rules.
+The initial launch supports DOC, USDRIF, and USDT0, each on the idle route (index 0) and the LayerBank route (index 1). A DOC purchase redeems at Money on Chain. A USDRIF or USDT0 purchase swaps on Uniswap V3, and the [DEX purchase rules](/docs/user-guide/purchase-limits) apply to it. A new USDRIF or USDT0 schedule may have to wait when the pools cannot take it within the published cost limit.
 
 :::
 
@@ -59,10 +59,10 @@ Each handler serves one stablecoin on one route. The protocol source has these h
 | Stablecoin | Decimals | Purchase venue | Routes in the protocol | Initial launch |
 | --- | --- | --- | --- | --- |
 | DOC | 18 | Money on Chain redemption | Idle (index 0), LayerBank (index 1) | Idle and LayerBank |
-| USDRIF | 18 | Uniswap V3 swap through USDT0 | Idle (index 0), LayerBank (index 1) | Coming soon |
-| USDT0 | 6 | Uniswap V3 swap | Idle (index 0), LayerBank (index 1) | Coming soon |
+| USDRIF | 18 | Uniswap V3 swap through USDT0 | Idle (index 0), LayerBank (index 1) | Idle and LayerBank |
+| USDT0 | 6 | Uniswap V3 swap | Idle (index 0), LayerBank (index 1) | Idle and LayerBank |
 
-All stablecoins share one manager, one registry, one schedule model, one fee formula, and one claim call. Only the purchase venue and the holding route differ by handler. Sovryn and Tropykus are not routes in this protocol. Route index 2 stays unused. The [supported tokens page](/docs/getting-started/supported-assets#initial-launch-doc-only) explains the launch boundary, route index 2, and the earlier BitChill deployment.
+All stablecoins share one manager, one registry, one schedule model, one fee formula, and one claim call. Only the purchase venue and the holding route differ by handler. Sovryn and Tropykus are not routes in this protocol. Route index 2 stays unused. The [supported tokens page](/docs/getting-started/supported-assets#initial-launch) explains what opens at launch, route index 2, and the earlier BitChill deployment.
 
 ## Security status
 

@@ -10,7 +10,7 @@ These pages describe BitChill V2. Its contracts were deployed on Rootstock mainn
 
 Each purchase debits a gross stablecoin amount from a schedule and buys rBTC. On a lending route, the stablecoin actually spent can differ. The purchase fee is taken in rBTC from the swap output. The user receives buyer-net rBTC. The idle route earns no lending yield.
 
-The pages describe the full protocol and mark the initial launch separately. At the initial launch, the app supports DOC only, on the idle route (index 0) and the LayerBank route (index 1). The USDRIF and USDT0 DEX handlers are deployed. The app does not open them at launch. LayerBank is the only lending route at launch. Sovryn and Tropykus are not routes in this protocol.
+The pages describe the full protocol and what the app opens at launch. At the initial launch, the app supports DOC, USDRIF, and USDT0, each on the idle route (index 0) and the LayerBank route (index 1). DOC is redeemed at Money on Chain. USDRIF and USDT0 are swapped on Uniswap V3. LayerBank is the only lending route at launch. Sovryn and Tropykus are not routes in this protocol.
 
 ## Development
 
